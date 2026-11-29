@@ -79,39 +79,64 @@ function stop() {
   }
   get("audioStatus").textContent = "";
 }
-function tone(pitch, start, duration, volume, bus) {
-  const osc = context.createOscillator();
+const sampleNames = ["C4","Ds4","Fs4","A4","C5","Ds5","Fs5"];
+const samples = new Map();
+const sampleIndex = pitch => Math.round((pitch - 60) / 3);
+function loadSample(index) {
+  if (!samples.has(index)) {
+    const request = fetch("./sounds/" + sampleNames[index] + ".mp3")
+      .then(response => {
+        if (!response.ok) throw new Error("Sample unavailable");
+        return response.arrayBuffer();
+      })
+      .then(bytes => context.decodeAudioData(bytes))
+      .catch(error => { samples.delete(index); throw error; });
+    samples.set(index, request);
+  }
+  return samples.get(index);
+}
+function tone(pitch, start, duration, volume, bus, buffers) {
+  const index = sampleIndex(pitch);
+  const source = context.createBufferSource();
+  source.buffer = buffers.get(index);
+  source.playbackRate.value = 2 ** ((pitch - 60 - index * 3) / 12);
   const gain = context.createGain();
-  osc.type = "triangle";
-  osc.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
-  gain.gain.setValueAtTime(0.0001,start);
-  gain.gain.exponentialRampToValueAtTime(volume,start + 0.015);
-  gain.gain.exponentialRampToValueAtTime(volume * 0.45,start + duration - 0.05);
-  gain.gain.exponentialRampToValueAtTime(0.0001,start + duration);
-  osc.connect(gain).connect(bus);
-  osc.start(start);
-  osc.stop(start + duration);
+  const end = start + duration;
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.setValueAtTime(volume, end - 0.18);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+  source.connect(gain).connect(bus);
+  source.onended = () => { source.disconnect(); gain.disconnect(); };
+  source.start(start);
+  source.stop(end);
 }
 async function play(mode) {
   stop();
   const ticket = generation;
   try {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+    get("audioStatus").textContent = "Загружаем звуки фортепиано…";
     context ??= new (window.AudioContext || window.webkitAudioContext)();
     await context.resume();
+    if (ticket !== generation) return;
+    const melody = phrases[current][0];
+    const bass = [60,64,67];
+    const pitches = mode === "left" ? bass : mode === "right" ? melody : bass.concat(melody);
+    const roots = new Set(pitches.map(sampleIndex));
+    const buffers = new Map(await Promise.all(Array.from(roots, async root => [root, await loadSample(root)])));
     if (ticket !== generation) return;
     active = context.createGain();
     active.connect(context.destination);
     const start = context.currentTime + 0.04;
-    const melody = phrases[current][0];
     if (mode !== "right") {
-      for (const pitch of [60,64,67]) tone(pitch,start,4 * beat,0.09,active);
+      for (const pitch of bass) tone(pitch,start,4 * beat,0.22,active,buffers);
     }
     if (mode !== "left") {
       for (let i = 0; i < melody.length; i++) {
         if (mode === "simple" && !chord.has(melody[i])) continue;
         let beats = 1;
         while (mode === "simple" && i + beats < melody.length && !chord.has(melody[i + beats])) beats++;
-        tone(melody[i],start + i * beat,beats * beat,0.19,active);
+        tone(melody[i],start + i * beat,beats * beat,0.5,active,buffers);
       }
     }
     get("audioStatus").textContent = "Идёт воспроизведение…";
