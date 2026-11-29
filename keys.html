@@ -27,11 +27,38 @@ body{background:#f5f4fc;color:#171733;font-family:-apple-system,BlinkMacSystemFo
 .app-header .compact-settings[open]{position:static}
 .app-header .settings-body{position:absolute;left:12px;right:12px;z-index:10;background:#eee9fb;border-radius:12px;box-shadow:0 6px 20px #25206025}
 .app-header,.task-card,footer{grid-column:1/-1}.app-header{position:relative}.compact-settings{padding:0;border:0}.settings-body{padding:12px}.settings-options{margin:6px 0 12px}.settings-options button{font-size:14px;border:0}.settings-body strong{font-size:14px}@media(max-width:480px){.app-header{grid-template-columns:1fr}.app-header .compact-settings{justify-self:start}}
+
+/* Shared spacing for the task, keyboard and reference panel. */
+main{display:grid;gap:12px}
+main>section,main>details,main>p,.app-header h1{margin:0}
+main>section,main>details{padding:clamp(14px,2.5vw,20px)}
+main>p{line-height:1.4;color:#56526a}
+.task,#piano,#form,#fields{display:grid;gap:12px;min-width:0}
+.prompt{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,35%);grid-template-areas:"progress staff" "question staff";gap:4px 16px;align-items:center}
+#progress{grid-area:progress;align-self:end}
+#question{grid-area:question;align-self:start;margin:0;font-size:clamp(18px,2.4vw,22px);line-height:1.25}
+#staff{grid-area:staff}
+#staff svg{width:100%;height:auto;margin:0}
+.choice-block{margin:0}
+.choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.choices:has(>label:nth-child(14):last-child){grid-template-columns:repeat(7,minmax(0,1fr))}
+#submit,#next{width:100%;min-height:42px}
+#message,#playing,#soundStatus,#piano h2{margin:0}
+#piano h2{font-size:20px}
+#message:empty,#playing:empty,#soundStatus:empty,#voicings:empty,#form:has(#submit[hidden]) #submit{display:none}
+.piano-scroll{container-type:inline-size}
+#keyboard{--white-width:max(26px,calc(100cqw / 22));margin:0}
+@media(max-width:550px){
+  .choices{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .choices:has(>label:nth-child(14):last-child){grid-template-columns:repeat(7,minmax(0,1fr))}
+  .prompt{grid-template-columns:minmax(0,1fr) minmax(106px,38%);gap:4px 8px}
+  .choices span{padding:4px 0;font-size:14px}
+}
 </style></head><body><main>
 <a href="./menu.html">← Все тренажёры</a><header class="app-header"><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary>⚙ <span id="summary"></span><span class="settings-chevron">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><button type="button" id="closeSettings">Свернуть настройки</button></div></details></header>
 <p>Прочитай знаки при ключе, найди пару тональностей и построй главные трезвучия.</p>
 
-<section><small id="progress"></small><div id="staff"></div><h2 id="question"></h2>
+<section class="task"><div class="prompt"><small id="progress"></small><h2 id="question"></h2><div id="staff"></div></div>
 <form id="form"><div id="fields"></div><button id="submit">Проверить</button></form>
 <output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
 <section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><output id="soundStatus" aria-live="polite"></output></section>
