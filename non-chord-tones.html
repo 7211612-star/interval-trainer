@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Неаккордовые звуки · Музыкальные тренажёры</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f7f6fb;color:#211e34;font:16px/1.5 "Segoe UI",sans-serif}
+main {max-width:760px;margin:auto;padding:32px 16px}
+a {color:#5a36aa}
+h1 {font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.035em;margin:32px 0 10px}
+section {background:white;border:1px solid #dedbe7;border-radius:18px;padding:clamp(16px,4vw,30px);margin:24px 0}
+h2 {font-size:22px;margin:0 0 8px}
+.controls,.notes {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button,label {font:inherit;cursor:pointer}
+button {background:white;border:1px solid #c8c2d4;color:#30283e;border-radius:9px;padding:9px 14px}
+.primary {background:#603bb0;color:white;border-color:#603bb0}
+fieldset {border:0;padding:0;margin:24px 0 0;min-width:0}
+legend {font-weight:650}
+label {border:1px solid #c8c2d4;border-radius:9px;padding:10px;display:flex;align-items:center;gap:5px}
+label:has(:checked) {background:#ece5fb;border-color:#603bb0}
+input {accent-color:#603bb0}
+:focus-visible {outline:3px solid #5c40a0;outline-offset:3px}
+output {display:block;margin-top:12px}
+</style>
+<main>
+<a href="./menu.html">← Все тренажёры</a>
+<h1>Неаккордовые звуки</h1>
+<p>Левая рука держит аккорд до мажор (C): до, ми и соль. Послушай, как на его фоне движется мелодия правой руки.</p>
+<section>
+<h2 id="phrase"></h2>
+<div class="controls">
+<button class="primary" data-mode="both">▶ Обе руки</button>
+<button data-mode="left">Левая рука</button>
+<button data-mode="right">Правая рука</button>
+<button data-mode="simple">Без украшений</button>
+</div>
+<output id="audioStatus" aria-live="polite"></output>
+<fieldset><legend>Какие ноты правой руки входят в аккорд C?</legend>
+<div class="notes" id="notes"></div></fieldset>
+<button class="primary" id="check">Проверить</button>
+<button id="next" hidden>Следующий такт →</button>
+<output id="feedback" aria-live="polite"></output>
+</section>
+</main>
+<script>
+const phrases = [
+  [[72,74,76,79], "Ре соединяет до и ми."],
+  [[76,77,79,76], "Фа соединяет ми и соль."],
+  [[79,77,76,72], "Фа соединяет соль и ми при движении вниз."],
+  [[76,74,76,79], "Ре уводит мелодию от ми и возвращает к нему."]
+];
+const names = {72:"До",74:"Ре",76:"Ми",77:"Фа",79:"Соль"};
+const chord = new Set([72,76,79]);
+const beat = 0.7;
+const get = id => document.getElementById(id);
+let current = 0;
+let context;
+let active;
+let generation = 0;
+function render() {
+  get("phrase").textContent = "Такт " + (current + 1) + " из " + phrases.length;
+  get("notes").replaceChildren();
+  for (const pitch of phrases[current][0]) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    label.append(input, names[pitch]);
+    get("notes").append(label);
+  }
+  get("feedback").textContent = "";
+  get("next").hidden = true;
+}
+function stop() {
+  generation++;
+  if (active) {
+    active.disconnect();
+    active = null;
+  }
+  get("audioStatus").textContent = "";
+}
+function tone(pitch, start, duration, volume, bus) {
+  const osc = context.createOscillator();
+  const gain = context.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(volume * 0.45,start + duration - 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start + duration);
+  osc.connect(gain).connect(bus);
+  osc.start(start);
+  osc.stop(start + duration);
+}
+async function play(mode) {
+  stop();
+  const ticket = generation;
+  try {
+    context ??= new (window.AudioContext || window.webkitAudioContext)();
+    await context.resume();
+    if (ticket !== generation) return;
+    active = context.createGain();
+    active.connect(context.destination);
+    const start = context.currentTime + 0.04;
+    const melody = phrases[current][0];
+    if (mode !== "right") {
+      for (const pitch of [60,64,67]) tone(pitch,start,4 * beat,0.09,active);
+    }
+    if (mode !== "left") {
+      for (let i = 0; i < melody.length; i++) {
+        if (mode === "simple" && !chord.has(melody[i])) continue;
+        let beats = 1;
+        while (mode === "simple" && i + beats < melody.length && !chord.has(melody[i + beats])) beats++;
+        tone(melody[i],start + i * beat,beats * beat,0.19,active);
+      }
+    }
+    get("audioStatus").textContent = "Идёт воспроизведение…";
+    setTimeout(() => { if (ticket === generation) stop(); }, 4 * beat * 1000 + 150);
+  } catch {
+    if (ticket === generation) get("audioStatus").textContent = "Не удалось включить звук. Попробуй нажать ещё раз.";
+  }
+}
+document.querySelectorAll("[data-mode]").forEach(button => {
+  button.onclick = () => play(button.dataset.mode);
+});
+get("check").onclick = () => {
+  const melody = phrases[current][0];
+  const correct = [...get("notes").querySelectorAll("input")].every((input,i) => input.checked === chord.has(melody[i]));
+  get("feedback").textContent = correct ? "Верно! " + phrases[current][1] + " Сравни звучание кнопками «Обе руки» и «Без украшений»." : "Попробуй ещё раз. Отметь каждое до, ми и соль в мелодии.";
+  get("next").hidden = !correct;
+  get("next").textContent = current === phrases.length - 1 ? "Повторить с начала" : "Следующий такт →";
+};
+get("notes").onchange = () => { get("feedback").textContent = ""; get("next").hidden = true; };
+get("next").onclick = () => {
+  stop();
+  current = (current + 1) % phrases.length;
+  render();
+  document.querySelector("[data-mode]").focus();
+};
+render();
+</script>
+</html>
