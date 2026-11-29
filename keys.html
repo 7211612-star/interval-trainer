@@ -4,7 +4,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5fb;color:#252034;font:16px/1.55 "Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:28px 16px 60px}a{color:#56349a}h1{font-size:clamp(32px,6vw,48px);margin:24px 0 4px;line-height:1.1}h2{font-size:22px;margin:8px 0 16px}section,details{background:white;border:1px solid #e0dbea;border-radius:16px;padding:clamp(16px,4vw,28px);margin:16px 0}svg{display:block;max-width:100%;height:90px;margin:10px 0}button,select{font:inherit;padding:10px;border:1px solid #bcb3cb;border-radius:8px;background:white;color:inherit}button{cursor:pointer;background:#603aa7;color:white}select{max-width:100%}label{display:block;margin:12px 0}label select{display:block;margin-top:4px;width:100%}summary{cursor:pointer;font-weight:650}:focus-visible{outline:3px solid #7950c2;outline-offset:3px}output{display:block;margin:10px 0;color:#533086}small{color:#574c68}
 .wheel{position:relative;width:min(100%,440px);aspect-ratio:1;margin:12px auto;border-radius:50%;background:radial-gradient(circle,white 44%,#efeaf8 45%,#efeaf8 67%,white 68%)}.slot{position:absolute;transform:translate(-50%,-50%);display:grid;gap:2px}.slot label{display:block;margin:0;cursor:pointer}.slot input{position:absolute;opacity:0}.slot span{display:block;text-align:center;padding:3px 5px;min-width:36px;border:1px solid #bcb3cb;border-radius:7px;background:white;font-weight:600}.slot input:checked+span{background:#603aa7;color:white}.slot input:focus-visible+span{outline:3px solid #6545af}.wheel-title{position:absolute;inset:44% 22% auto;text-align:center;color:#554369}.wheel-field{border:0;padding:0;min-width:0}
-.keyboard{position:relative;display:flex;height:106px;max-width:580px}.white,.black{box-sizing:border-box;border:1px solid #9692a2;border-radius:0 0 5px 5px}.white{background:white;flex:1}.black{position:absolute;top:0;height:62%;background:#302d39;transform:translateX(-50%)}.white.hit{background:#c5adff}.black.hit{background:#7c52ca;border:2px solid #36214e}#voicings{display:flex;gap:6px;flex-wrap:wrap}#voicings button{background:white;color:#49336c}#voicings button[aria-pressed=true]{background:#603aa7;color:white}
+.piano{position:relative;height:145px;display:grid;grid-template-columns:repeat(var(--key-count,15),var(--white-width,34px));margin:12px 0 12px;user-select:none;overflow:visible;width:max-content;isolation:isolate}.white{position:relative;min-width:0;background:linear-gradient(white,#f0eff9);border:1px solid #9695a6;border-radius:0 0 7px 7px;display:flex;align-items:end;justify-content:center;padding-bottom:12px;font-size:clamp(8px,1.7vw,12px);white-space:nowrap;overflow:hidden}.white.hit{background:#bba7ff;box-shadow:inset 0 -5px 0 #8661e5}.white.hit.lower{background:#9a7cf0}.white.hit.upper{background:#c4b3ff}.white,.black{cursor:pointer;touch-action:manipulation}.white:active{background:#ddd2ff}.black:active{background:#956aff}.black{position:absolute;top:0;width:calc(var(--white-width,34px) * .64);height:87px;background:#252533;border-radius:0 0 5px 5px;z-index:2;transform:translateX(-50%)}.black.hit{background:#6b42dd;box-shadow:inset 0 -5px 0 #5131af}.black.hit.lower{background:#6b42dd}.black.hit.upper{background:#a28bf6}.black span{color:white;font-size:10px;position:absolute;bottom:8px;left:0;right:0;text-align:center}
+.piano-scroll{overflow-x:auto;max-width:100%}.piano{--key-count:22;--white-width:clamp(27px,3.8vw,32px)}.piano button{padding:0;color:#252033}.piano .white{padding-bottom:10px}.piano button:focus-visible{outline-offset:-3px}
+#voicings{display:flex;gap:6px;flex-wrap:wrap}#voicings button{background:white;color:#49336c}#voicings button[aria-pressed=true]{background:#603aa7;color:white}
 </style></head><body><main>
 <a href="./menu.html">← Все тренажёры</a><h1>Тональности</h1>
 <p>Прочитай знаки при ключе, найди пару тональностей и построй главные трезвучия.</p>
@@ -12,7 +14,7 @@
 <section><small id="progress"></small><div id="staff"></div><h2 id="question"></h2>
 <form id="form"><div id="fields"></div><button id="submit">Проверить</button></form>
 <output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
-<section id="piano" hidden><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="keyboard" id="keyboard" aria-hidden="true"></div></section>
+<section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><output id="soundStatus" aria-live="polite"></output></section>
 <details><summary>Как рассуждать</summary><p>Диезы появляются в порядке фа, до, соль, ре, ля, ми, си. Тоника мажора на полутон выше последнего диеза. При двух и более бемолях предпоследний бемоль называет мажорную тонику. Один бемоль — фа мажор, без знаков — до мажор.</p>
 <p>Параллельный минор начинается на VI ступени мажора, малой терцией ниже его тоники. У пары одинаковые ключевые знаки. Чтобы узнать, какая тональность звучит в пьесе, слушай, к какой тонике тяготеет музыка.</p>
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
@@ -120,6 +122,67 @@ function pitchClass(name){
   const natural=[0,2,4,5,7,9,11][letters.indexOf(name[0])];
   return (natural+[...name.slice(1)].reduce((sum,a)=>sum+(a==="#"?1:-1),0)+12)%12;
 }
+
+const pianoFiles=["C4.mp3","Ds4.mp3","Fs4.mp3","A4.mp3","C5.mp3","Ds5.mp3","Fs5.mp3","A5.mp3","C6.mp3","Ds6.mp3","Fs6.mp3","A6.mp3","C7.mp3"];
+const pianoBuffers=new Map();
+let audioCtx;
+function playPianoSample(ctx, buffer, key, root, start, duration) {
+  const source = ctx.createBufferSource();
+  const envelope = ctx.createGain();
+  source.buffer = buffer;
+  source.playbackRate.value = 2 ** ((key - root) / 12);
+  const end = start + duration;
+  const gain = 0.55;
+  envelope.gain.setValueAtTime(gain, start);
+  envelope.gain.setValueAtTime(gain, end - 0.18);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+  source.connect(envelope);
+  envelope.connect(ctx.destination);
+  source.onended = () => {
+    source.disconnect();
+    envelope.disconnect();
+  };
+  source.start(start);
+  source.stop(end);
+}
+
+
+async function soundKey(note){
+  try {
+    try { if(navigator.audioSession)navigator.audioSession.type="playback"; } catch {}
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume();
+    const root=Math.round(note/3);
+    if(!pianoBuffers.has(root)){
+      pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(response=>{
+        if(!response.ok)throw new Error("Sample unavailable");
+        return response.arrayBuffer();
+      }).then(bytes=>audioCtx.decodeAudioData(bytes)).catch(error=>{pianoBuffers.delete(root);throw error;}));
+    }
+    const buffer=await pianoBuffers.get(root);
+    playPianoSample(audioCtx,buffer,note,root*3,audioCtx.currentTime+0.01,1.25);
+    el("soundStatus").textContent="";
+  } catch {el("soundStatus").textContent="Не удалось загрузить звук клавиши. Попробуй ещё раз.";}
+}
+function initKeyboard(){
+  const keyboard=el("keyboard"), offsets=[0,2,4,5,7,9,11];
+  for(let i=0;i<22;i++){
+    const degree=i%7, note=offsets[degree]+12*Math.floor(i/7);
+    function key(black){
+      const button=document.createElement("button");
+      button.type="button";button.className=black?"black":"white";
+      button.dataset.note=note+Number(black);
+      button.setAttribute("aria-label",syllables[degree]+(black?" диез":"")+" "+(4+Math.floor(i/7)));
+      if(black)button.style.left="calc("+ (i+1) +" * var(--white-width))";
+      else button.textContent=syllables[degree][0].toUpperCase()+syllables[degree].slice(1);
+      button.onclick=()=>soundKey(Number(button.dataset.note));
+      keyboard.append(button);
+    }
+    key(false);
+    if(i<21 && [0,1,3,4,5].includes(degree))key(true);
+  }
+}
+
 function drawKeys(group){
   const pitches=[];
   for(const note of group){
@@ -127,17 +190,9 @@ function drawKeys(group){
     while(pitches.length && p<=pitches[pitches.length-1]) p+=12;
     pitches.push(p);
   }
-  const keyboard=el("keyboard");
-  keyboard.replaceChildren();
-  let whites=0;
-  for(let p=0;p<24;p++){
-    const black=[1,3,6,8,10].includes(p%12);
-    const key=document.createElement("span");
-    key.className=(black?"black":"white")+(pitches.includes(p)?" hit":"");
-    if(black){key.style.left=(100*whites/14)+"%";key.style.width=(60/14)+"%";}
-    else whites++;
-    keyboard.append(key);
-  }
+  el("keyboard").querySelectorAll("[data-note]").forEach(key=>{
+    key.classList.toggle("hit",pitches.includes(Number(key.dataset.note)));
+  });
   el("playing").textContent=group.map(n=>noteName(n)+" ("+symbol(n)+")").join(" — ");
 }
 function showPiano(){
@@ -157,7 +212,8 @@ function showPiano(){
   bar.firstElementChild.click();
 }
 function render() {
-  el("piano").hidden=true;
+  el("voicings").replaceChildren();
+  drawKeys([]);
   answers=[]; el("fields").replaceChildren(); el("message").textContent="";
   el("next").hidden=true; el("submit").hidden=false;
   el("progress").textContent="Задание "+(round+1)+" · Шаг "+(step+1)+" из 3";
@@ -204,5 +260,6 @@ el("form").onsubmit=e=>{
 };
 el("next").onclick=()=>{if(step===2){round++;begin();}else{step++;render();} (step===1?el("fields").querySelector("input"):answers[0].select).focus();};
 el("level").onchange=()=>{round=0;deck=[];begin();};
+initKeyboard();
 begin();
 </script></body></html>
