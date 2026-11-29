@@ -23,7 +23,7 @@
     a small { font-weight: 700; color: #6036ae; }
     @media (max-width: 880px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { ul { grid-template-columns: 1fr; } }
-  </style>
+  .card{align-items:center;justify-content:space-between;border-radius:14px;padding:16px}.card p{margin:5px 0 0}.arrow{color:#7145cf;font-size:25px;flex-shrink:0}body{background:#f4f2fb}main{padding-top:clamp(28px,5vw,70px)}header{margin-bottom:24px}h1{font-size:clamp(26px,4vw,42px)}</style>
 </head>
 <body>
   <main>
@@ -32,77 +32,13 @@
       <p>Выберите, что хотите потренировать.</p>
     </header>
     <ul>
-      <li>
-        <a href="./intervals.html" class="card">
-          <span class="icon" style="--accent: #7145cf" aria-hidden="true">↗</span>
-          <div>
-            <h2>Интервалы</h2>
-            <p>Определяйте расстояние между двумя нотами и проверяйте себя на слух.</p>
-            <small>Открыть тренажёр →</small>
-          </div>
-        </a>
-      </li>
-      <li>
-        <article class="card">
-          <span class="icon" style="--accent: #bf5761" aria-hidden="true">T</span>
-          <div>
-            <h2>Гармония</h2>
-            <p>Слушайте, как тоника, субдоминанта и доминанта сменяют друг друга.</p>
-            <small>В разработке</small>
-          </div>
-        </article>
-      </li>
-      <li>
-        <a href="./keys.html" class="card">
-          <span class="icon" style="--accent: #ac7019" aria-hidden="true">♯</span>
-          <div>
-            <h2>Тональности</h2>
-            <p>Узнавайте тональность по знакам, находите параллельную и стройте главные трезвучия.</p>
-            <small>Открыть тренажёр →</small>
-          </div>
-        </a>
-      </li>
-      <li>
-        <article class="card">
-          <span class="icon" style="--accent: #397a6c" aria-hidden="true">♬</span>
-          <div>
-            <h2>Аккорды</h2>
-            <p>Собирайте трезвучия и узнавайте их обращения.</p>
-            <small>В разработке</small>
-          </div>
-        </article>
-      </li>
-      <li>
-        <a href="./non-chord-tones.html" class="card">
-          <span class="icon" style="--accent: #397fa2" aria-hidden="true">∿</span>
-          <div>
-            <h2>Неаккордовые звуки</h2>
-            <p>Различайте звуки аккорда и проходящие ноты в мелодии над басом.</p>
-            <small>Открыть тренажёр →</small>
-          </div>
-        </a>
-      </li>
-      <li>
-        <article class="card">
-          <span class="icon" style="--accent: #4666af" aria-hidden="true">♪</span>
-          <div>
-            <h2>Слух</h2>
-            <p>Сравнивайте звуки по высоте и подбирайте короткие мелодии.</p>
-            <small>В разработке</small>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="card">
-          <span class="icon" style="--accent: #995588" aria-hidden="true">♫</span>
-          <div>
-            <h2>Чтение нот</h2>
-            <p>Читайте ноты в скрипичном и басовом ключах и находите их на клавиатуре.</p>
-            <small>В разработке</small>
-          </div>
-        </article>
-      </li>
-    </ul>
+<li><a href="./intervals.html" class="card"><div><h2>Интервалы</h2><p>Построение и определение интервалов</p></div><span class="arrow" aria-hidden="true">›</span></a></li>
+<li><a href="./keys.html?section=keys" class="card"><div><h2>Тональности и гаммы</h2><p>Ключевые знаки, параллельные тональности, гаммы и ступени</p></div><span class="arrow" aria-hidden="true">›</span></a></li>
+<li><a href="./keys.html?section=ear" class="card"><div><h2>Ладовый слух</h2><p>Устойчивость, ступени на слух, разрешения и виды минора</p></div><span class="arrow" aria-hidden="true">›</span></a></li>
+<li><a href="./keys.html?section=harmony" class="card"><div><h2>Аккорды и гармония</h2><p>Главные трезвучия, функции на слух и доминантсептаккорд</p></div><span class="arrow" aria-hidden="true">›</span></a></li>
+<li><a href="./non-chord-tones.html" class="card"><div><h2>Аккордовые и неаккордовые звуки</h2><p>Анализ мелодии и гармонии</p></div><span class="arrow" aria-hidden="true">›</span></a></li>
+<li><a href="./keys.html?section=all" class="card"><div><h2>Комплексная тренировка</h2><p>Все упражнения по тональности, ладовому слуху и гармонии в одной серии</p></div><span class="arrow" aria-hidden="true">›</span></a></li>
+</ul>
   </main>
 </body>
 </html>
