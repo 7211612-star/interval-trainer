@@ -54,6 +54,22 @@ main>p{line-height:1.4;color:#56526a}
   .prompt{grid-template-columns:minmax(0,1fr) minmax(106px,38%);gap:4px 8px}
   .choices span{padding:4px 0;font-size:14px}
 }
+main{width:100%;grid-template-columns:minmax(0,1fr);padding-inline:clamp(10px,2vw,24px)}
+main>*{min-width:0}.choices label{min-width:0}.app-header .settings-body{inset-inline:0}
+@media(max-width:560px){
+ .choices:has(>label:nth-child(14):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .choices:has(>label:nth-child(14):last-child) label:nth-last-child(-n+2){grid-column:span 2}
+ .choices span,.settings-options button{min-height:44px}
+ .prompt{grid-template-columns:minmax(0,1fr) minmax(105px,35%)}
+ .piano-scroll{overscroll-behavior-x:contain}
+}
+@media(min-width:1000px){
+ main{max-width:1520px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:14px}
+ main>a,main>.app-header,main>p{grid-column:1/-1}
+ .task{grid-column:1;grid-row:4/span 2}
+ #piano,main>details{grid-column:2}
+ main{grid-template-rows:auto auto auto auto 1fr}
+}
 </style></head><body><main>
 <a href="./menu.html">← Все тренажёры</a><header class="app-header"><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary>⚙ <span id="summary"></span><span class="settings-chevron">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><button type="button" id="closeSettings">Свернуть настройки</button></div></details></header>
 <p>Прочитай знаки при ключе, найди пару тональностей и построй главные трезвучия.</p>
