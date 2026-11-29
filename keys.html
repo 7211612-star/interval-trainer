@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тональности · Музыкальные тренажёры</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5fb;color:#252034;font:16px/1.55 "Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:28px 16px 60px}a{color:#56349a}h1{font-size:clamp(32px,6vw,48px);margin:24px 0 4px;line-height:1.1}h2{font-size:22px;margin:8px 0 16px}section,details{background:white;border:1px solid #e0dbea;border-radius:16px;padding:clamp(16px,4vw,28px);margin:16px 0}svg{display:block;max-width:100%;height:90px;margin:10px 0}button,select{font:inherit;padding:10px;border:1px solid #bcb3cb;border-radius:8px;background:white;color:inherit}button{cursor:pointer;background:#603aa7;color:white}select{max-width:100%}label{display:block;margin:12px 0}label select{display:block;margin-top:4px;width:100%}summary{cursor:pointer;font-weight:650}:focus-visible{outline:3px solid #7950c2;outline-offset:3px}output{display:block;margin:10px 0;color:#533086}small{color:#574c68}
+</style></head><body><main>
+<a href="./menu.html">← Все тренажёры</a><h1>Тональности</h1>
+<p>Прочитай знаки при ключе, найди пару тональностей и построй главные трезвучия.</p>
+<label>Диапазон заданий <select id="level"><option value="2">Начальный · до двух знаков</option><option value="4">До четырёх знаков</option><option value="7">Все · до семи знаков</option></select></label>
+<section><small id="progress"></small><div id="staff"></div><h2 id="question"></h2>
+<form id="form"><div id="fields"></div><button id="submit">Проверить</button></form>
+<output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
+<details><summary>Как рассуждать</summary><p>Диезы появляются в порядке фа, до, соль, ре, ля, ми, си. Тоника мажора на полутон выше последнего диеза. При двух и более бемолях предпоследний бемоль называет мажорную тонику. Один бемоль — фа мажор, без знаков — до мажор.</p>
+<p>Параллельный минор начинается на VI ступени мажора, малой терцией ниже его тоники. У пары одинаковые ключевые знаки. Чтобы узнать, какая тональность звучит в пьесе, слушай, к какой тонике тяготеет музыка.</p>
+<p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
+<p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
+<p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
+</main><script>
+const letters = "CDEFGAB";
+const syllables = ["до","ре","ми","фа","соль","ля","си"];
+const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
+const majorRoots = ["Cb","Gb","Db","Ab","Eb","Bb","F","C","G","D","A","E","B","F#","C#"];
+const el = id => document.getElementById(id);
+function noteName(n) { return syllables[letters.indexOf(n[0])] + n.slice(1).replaceAll("#","♯").replaceAll("b","♭"); }
+function symbol(n) { return n.replaceAll("#","♯").replaceAll("b","♭"); }
+function keyName(n,minor) { return noteName(n) + (minor ? " минор" : " мажор") + " · " + symbol(n) + (minor ? "m" : ""); }
+function scale(count, minor) {
+  const start = (letters.indexOf(majorRoots[count+7][0]) + (minor ? 5 : 0)) % 7;
+  const altered = (count<0 ? flatOrder : sharpOrder).slice(0,Math.abs(count));
+  return Array.from({length:7},(_,i)=>{
+    const l = letters[(start+i)%7];
+    return l + (altered.includes(l) ? (count<0 ? "b" : "#") : "");
+  });
+}
+function raised(n) { return n.endsWith("b") ? n.slice(0,-1) : n+"#"; }
+function signature(count) {
+  const positions = count<0 ? [36,21,41,26,46,31,51] : [16,31,11,26,41,21,36];
+  const order = count<0 ? flatOrder : sharpOrder;
+  const mark = count<0 ? "♭" : "♯";
+  const notes = [...order.slice(0,Math.abs(count))];
+  const description = notes.length ? notes.map(n=>noteName(n)+mark).join(", ") : "Без знаков";
+  const lines = [16,26,36,46,56].map(y=>'<path d="M2 '+y+'h255" stroke="#585064"/>').join("");
+  const signs = notes.map((_,i)=>'<text x="'+(56+22*i)+'" y="'+(positions[i]+(count<0?2:8))+'" font-size="29">'+mark+'</text>').join("");
+  return '<svg viewBox="0 0 260 75" aria-hidden="true">'+lines+'<text x="6" y="55" font-family="Segoe UI Symbol,serif" font-size="54">𝄞</text>'+signs+'</svg><small>'+description+'</small>';
+}
+let round=0, step=0, count, minor, harmonic, notes, answers=[];
+function begin() {
+  const limit=Number(el("level").value), span=2*limit+1;
+  const slot=(round+1)%span;
+  count=slot%2 ? (slot+1)/2 : -slot/2;
+  minor=round%2===1;
+  harmonic=minor && Math.floor(round/2)%2===1;
+  notes=scale(count,minor);
+  if(harmonic) notes[6]=raised(notes[6]);
+  step=0; render();
+}
+function field(label, expected, options) {
+  const wrapper=document.createElement("label");
+  wrapper.textContent=label;
+  const select=document.createElement("select");
+  select.required=true;
+  select.add(new Option("Выбери ответ",""));
+  for(const v of [...new Set(options)].sort((a,b)=>a.localeCompare(b,"ru"))) select.add(new Option(v,v));
+  wrapper.append(select); el("fields").append(wrapper);
+  answers.push({select,expected});
+}
+function render() {
+  answers=[]; el("fields").replaceChildren(); el("message").textContent="";
+  el("next").hidden=true; el("submit").hidden=false;
+  el("progress").textContent="Задание "+(round+1)+" · Шаг "+(step+1)+" из 3";
+  el("staff").innerHTML=signature(count);
+  const key=keyName(notes[0],minor);
+  if(step<2) {
+    const target=step===0 ? minor : !minor;
+    el("question").textContent=step===0 ? "Какая "+(minor?"минорная":"мажорная")+" тональность имеет эти знаки?" : "Какая тональность параллельна "+key.split(" · ")[1]+"?";
+    const choices=majorRoots.map((_,i)=>keyName(scale(i-7,target)[0],target));
+    field("Тональность",keyName(scale(count,target)[0],target),choices);
+  } else {
+    el("question").textContent="Главные трезвучия · "+key+(minor ? (harmonic?" (гармонический минор)":" (натуральный минор)"):"");
+    const minorDegrees=minor ? (harmonic?[0,3]:[0,3,4]) : [];
+    const choices=notes.flatMap(n=>[keyName(n,true),keyName(n,false)]);
+    for(const [degree,label,fn] of [[0,"Тоника · I","T"],[3,"Субдоминанта · IV","S"],[4,"Доминанта · V","D"]]) {
+      const m=minorDegrees.includes(degree);
+      field(label+" · "+(m?fn.toLowerCase():fn)+"₅₃",keyName(notes[degree],m),choices);
+    }
+  }
+}
+el("form").onsubmit=e=>{
+  e.preventDefault();
+  const wrong=answers.find(a=>a.select.value!==a.expected);
+  if(wrong) {
+    el("message").textContent=["Проверь последний диез или предпоследний бемоль. Правила есть в подсказке ниже.","У параллельных тональностей одинаковые знаки. Найди VI ступень мажора или III ступень минора.","Проверь основной звук и вид трезвучия в выбранном ладу."][step];
+    wrong.select.focus();return;
+  }
+  answers.forEach(a=>a.select.disabled=true);
+  el("message").textContent=step<2 ? "Верно! "+answers[0].expected : "Верно! "+[0,3,4].map((d,i)=>answers[i].expected+" ("+[0,2,4].map(j=>noteName(notes[(d+j)%7])).join("–")+")").join(" · ");
+  el("submit").hidden=true;el("next").hidden=false;
+  el("next").textContent=step===2?"Следующее задание →":"Дальше →";el("next").focus();
+};
+el("next").onclick=()=>{if(step===2){round++;begin();}else{step++;render();} answers[0].select.focus();};
+el("level").onchange=()=>{round=0;begin();};
+begin();
+</script></body></html>
