@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Музыкальные тренажёры</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #201e27; font: 16px/1.5 "Segoe UI", sans-serif; }
+    main { max-width: 1152px; margin: auto; padding: clamp(40px, 8vw, 110px) 20px; }
+    header { text-align: center; margin-bottom: clamp(32px, 5vw, 64px); }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.12; letter-spacing: -.035em; }
+    header p { color: #57525f; margin: 14px 0 0; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { height: 100%; display: flex; align-items: flex-start; gap: 13px; padding: 18px; border: 1px solid #e2dfe6; border-radius: 7px; background: #faf9fb; }
+    a.card { color: inherit; text-decoration: none; border-color: #c6b5ed; background: #faf7ff; }
+    a.card:hover { border-color: #7145cf; background: #f4edff; }
+    a.card:focus-visible { outline: 3px solid #6036ae; outline-offset: 3px; }
+    .icon { flex: 0 0 34px; line-height: 34px; text-align: center; background: var(--accent); border-radius: 6px; color: white; font-size: 22px; font-weight: 600; }
+    h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+    .card p { margin: 5px 0 12px; color: #514d58; font-size: 14px; }
+    small { color: #655e6b; font-size: 12px; }
+    a small { font-weight: 700; color: #6036ae; }
+    @media (max-width: 880px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { ul { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Музыкальные тренажёры</h1>
+      <p>Выберите, что хотите потренировать.</p>
+    </header>
+    <ul>
+      <li>
+        <a href="./index.html" class="card">
+          <span class="icon" style="--accent: #7145cf" aria-hidden="true">↗</span>
+          <div>
+            <h2>Интервалы</h2>
+            <p>Определяйте расстояние между двумя нотами и проверяйте себя на слух.</p>
+            <small>Открыть тренажёр →</small>
+          </div>
+        </a>
+      </li>
+      <li>
+        <article class="card">
+          <span class="icon" style="--accent: #bf5761" aria-hidden="true">T</span>
+          <div>
+            <h2>Гармония</h2>
+            <p>Слушайте, как тоника, субдоминанта и доминанта сменяют друг друга.</p>
+            <small>В разработке</small>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="icon" style="--accent: #ac7019" aria-hidden="true">♯</span>
+          <div>
+            <h2>Тональности</h2>
+            <p>Узнавайте тональности по ключевым знакам и находите их в квинтовом круге.</p>
+            <small>В разработке</small>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="icon" style="--accent: #397a6c" aria-hidden="true">♬</span>
+          <div>
+            <h2>Аккорды</h2>
+            <p>Собирайте трезвучия и узнавайте их обращения.</p>
+            <small>В разработке</small>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="icon" style="--accent: #397fa2" aria-hidden="true">∿</span>
+          <div>
+            <h2>Неаккордовые звуки</h2>
+            <p>Различайте звуки аккорда и проходящие ноты в мелодии над басом.</p>
+            <small>В разработке</small>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="icon" style="--accent: #4666af" aria-hidden="true">♪</span>
+          <div>
+            <h2>Слух</h2>
+            <p>Сравнивайте звуки по высоте и подбирайте короткие мелодии.</p>
+            <small>В разработке</small>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="icon" style="--accent: #995588" aria-hidden="true">♫</span>
+          <div>
+            <h2>Чтение нот</h2>
+            <p>Читайте ноты в скрипичном и басовом ключах и находите их на клавиатуре.</p>
+            <small>В разработке</small>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>
