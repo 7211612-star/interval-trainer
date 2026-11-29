@@ -7,6 +7,7 @@
 .piano{position:relative;height:145px;display:grid;grid-template-columns:repeat(var(--key-count,15),var(--white-width,34px));margin:12px 0 12px;user-select:none;overflow:visible;width:max-content;isolation:isolate}.white{position:relative;min-width:0;background:linear-gradient(white,#f0eff9);border:1px solid #9695a6;border-radius:0 0 7px 7px;display:flex;align-items:end;justify-content:center;padding-bottom:12px;font-size:clamp(8px,1.7vw,12px);white-space:nowrap;overflow:hidden}.white.hit{background:#bba7ff;box-shadow:inset 0 -5px 0 #8661e5}.white.hit.lower{background:#9a7cf0}.white.hit.upper{background:#c4b3ff}.white,.black{cursor:pointer;touch-action:manipulation}.white:active{background:#ddd2ff}.black:active{background:#956aff}.black{position:absolute;top:0;width:calc(var(--white-width,34px) * .64);height:87px;background:#252533;border-radius:0 0 5px 5px;z-index:2;transform:translateX(-50%)}.black.hit{background:#6b42dd;box-shadow:inset 0 -5px 0 #5131af}.black.hit.lower{background:#6b42dd}.black.hit.upper{background:#a28bf6}.black span{color:white;font-size:10px;position:absolute;bottom:8px;left:0;right:0;text-align:center}
 .piano-scroll{overflow-x:auto;max-width:100%}.piano{--key-count:22;--white-width:clamp(27px,3.8vw,32px)}.piano button{padding:0;color:#252033}.piano .white{padding-bottom:10px}.piano button:focus-visible{outline-offset:-3px}
 #voicings{display:flex;gap:6px;flex-wrap:wrap}#voicings button{background:white;color:#49336c}#voicings button[aria-pressed=true]{background:#603aa7;color:white}
+body{background:#f5f4fc;color:#171733;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:850px;padding:24px 16px}h1{font-size:26px;margin:16px 0 6px}section,details{border:1px solid #e2e0f0;border-radius:20px;padding:clamp(14px,3vw,22px);box-shadow:0 8px 24px #2520600a}#submit,#next{background:#7449e8;border:0;border-radius:12px;font-weight:650;padding:12px 18px}#message:not(:empty){padding:12px;border-radius:12px;background:#f2efff}.choice-block{border:0;min-width:0;padding:0;margin:0 0 14px}.choice-block legend{font-weight:650;margin-bottom:6px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:4px}.choices label{position:relative;margin:0;cursor:pointer}.choices input{position:absolute;opacity:0}.choices span,.slot span{background:#f4f1fc;color:#37296b;border:1px solid #ded7f0;border-radius:8px}.choices span{display:grid;place-items:center;text-align:center;height:100%;min-height:40px;padding:6px 3px;font-size:14px;font-weight:650;line-height:1.2}.choices input:checked+span,.slot input:checked+span{background:#7449e8;color:white;border-color:#7449e8}.choices input:focus-visible+span{outline:3px solid #37296b;outline-offset:1px}.choice-block:disabled label{cursor:default}@media(max-width:550px){.choices{grid-template-columns:repeat(3,minmax(0,1fr))}.choices span{font-size:12px}}
 </style></head><body><main>
 <a href="./menu.html">← Все тренажёры</a><h1>Тональности</h1>
 <p>Прочитай знаки при ключе, найди пару тональностей и построй главные трезвучия.</p>
@@ -75,15 +76,24 @@ function begin() {
   if(harmonic) notes[6]=raised(notes[6]);
   step=0; render();
 }
-function field(label, expected, options) {
-  const wrapper=document.createElement("label");
-  wrapper.textContent=label;
-  const select=document.createElement("select");
-  select.required=true;
-  select.add(new Option("Выбери ответ",""));
-  for(const v of shuffled(new Set(options))) select.add(new Option(v,v));
-  wrapper.append(select); el("fields").append(wrapper);
-  answers.push({select,expected});
+function field(label,expected,options){
+  const group=document.createElement("fieldset");
+  group.className="choice-block";
+  const legend=document.createElement("legend");
+  legend.textContent=label;
+  const choices=document.createElement("div");
+  choices.className="choices";
+  const name="answer-"+answers.length;
+  for(const value of shuffled(new Set(options))){
+    const tile=document.createElement("label");
+    const input=document.createElement("input");
+    input.type="radio";input.name=name;input.value=value;input.required=true;
+    const caption=document.createElement("span");
+    caption.textContent=value;
+    tile.append(input,caption);choices.append(tile);
+  }
+  group.append(legend,choices);el("fields").append(group);
+  answers.push({group,expected});
 }
 function circle(target) {
   const group=document.createElement("fieldset");
@@ -245,20 +255,20 @@ el("form").onsubmit=e=>{
       return;
     }
     el("fields").querySelector("fieldset").disabled=true;
-    answers=[{select:el("fields").querySelector("input:checked"),expected}];
+    answers=[{group:el("fields").querySelector("fieldset"),expected}];
   }
-  const wrong=answers.find(a=>a.select.value!==a.expected);
+  const wrong=answers.find(a=>a.group.querySelector("input:checked")?.value!==a.expected);
   if(wrong) {
     el("message").textContent=["Проверь последний диез или предпоследний бемоль. Правила есть в подсказке ниже.","У параллельных тональностей одинаковые знаки. Найди VI ступень мажора или III ступень минора.","Проверь основной звук и вид трезвучия в выбранном ладу."][step];
-    wrong.select.focus();return;
+    wrong.group.querySelector("input:checked, input").focus();return;
   }
-  answers.forEach(a=>a.select.disabled=true);
+  answers.forEach(a=>a.group.disabled=true);
   showPiano();
   el("message").textContent=step<2 ? "Верно! "+answers[0].expected : "Верно! "+[0,3,4].map((d,i)=>answers[i].expected+" ("+[0,2,4].map(j=>noteName(notes[(d+j)%7])).join("–")+")").join(" · ");
   el("submit").hidden=true;el("next").hidden=false;
   el("next").textContent=step===2?"Следующее задание →":"Дальше →";el("next").focus();
 };
-el("next").onclick=()=>{if(step===2){round++;begin();}else{step++;render();} (step===1?el("fields").querySelector("input"):answers[0].select).focus();};
+el("next").onclick=()=>{if(step===2){round++;begin();}else{step++;render();} el("fields").querySelector("input").focus();};
 el("level").onchange=()=>{round=0;deck=[];begin();};
 initKeyboard();
 begin();
