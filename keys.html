@@ -77,13 +77,13 @@ html,body,button{touch-action:manipulation}.settings-options#modes{grid-template
 <section class="task"><div class="prompt"><small id="progress"></small><h2 id="question"></h2><div id="staff"></div></div>
 <form id="form"><div id="fields"></div><button id="submit">Проверить</button></form>
 <output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
-<span id="pianoHome" hidden></span><section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-tools" id="entryTools" hidden><button type="button" id="collapsePiano">Свернуть ▾</button><button type="button" id="eraseNote">⌫ Удалить</button><button type="button" id="clearNotes">Очистить</button><button type="button" id="spellNote">Другое написание</button><span class="zoom-pair"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button></span></div><div id="notation" aria-label="Нотная запись"></div><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><output id="soundStatus" aria-live="polite"></output></section>
+<span id="pianoHome" hidden></span><section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-tools" id="entryTools" hidden><button type="button" id="collapsePiano">Свернуть ▾</button><button type="button" id="eraseNote">⌫ Удалить</button><button type="button" id="clearNotes">Очистить</button><button type="button" id="spellNote">Другое написание</button><span class="zoom-pair"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button></span></div><div id="notation" aria-label="Нотная запись"></div><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><button type="button" id="resetSound" style="font-size:11px;padding:4px 8px;margin-top:4px">↻ Звук</button><output id="soundStatus" aria-live="polite"></output></section>
 <details><summary>Как рассуждать</summary><p>Диезы появляются в порядке фа, до, соль, ре, ля, ми, си. Тоника мажора на полутон выше последнего диеза. При двух и более бемолях предпоследний бемоль называет мажорную тонику. Один бемоль — фа мажор, без знаков — до мажор.</p>
 <p>Параллельный минор начинается на VI ступени мажора, малой терцией ниже его тоники. У пары одинаковые ключевые знаки. Чтобы узнать, какая тональность звучит в пьесе, слушай, к какой тонике тяготеет музыка.</p>
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тональности · v1.11</small></main><script>
+<small style="grid-column:1/-1;text-align:center">Тональности · v1.12</small></main><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -195,7 +195,13 @@ function pitchClass(name){
 
 const pianoFiles=["C4.mp3","Ds4.mp3","Fs4.mp3","A4.mp3","C5.mp3","Ds5.mp3","Fs5.mp3","A5.mp3","C6.mp3","Ds6.mp3","Fs6.mp3","A6.mp3","C7.mp3"];
 const pianoBuffers=new Map();
-let audioCtx, audioStale=false;async function readyAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}if(audioStale||audioCtx?.state==="closed"||audioCtx?.state==="interrupted"){const old=audioCtx;audioCtx=null;audioStale=false;if(old&&old.state!=="closed")old.close().catch(()=>{});}audioCtx??=new(window.AudioContext||window.webkitAudioContext)();const ctx=audioCtx;if(ctx.state!=="running"){await Promise.race([ctx.resume(),new Promise((_,reject)=>setTimeout(()=>reject(Error("Audio resume timeout")),1500))]);}if(ctx.state!=="running"){audioStale=true;throw Error("Audio interrupted");}}document.addEventListener("visibilitychange",()=>{if(document.hidden){audioStale=true;generation++;}});window.addEventListener("pagehide",()=>{audioStale=true;saveProgress()});window.addEventListener("pageshow",e=>{if(e.persisted)audioStale=true});
+let audioCtx,audioStale=false;
+function resetAudio(){const old=audioCtx;audioCtx=null;audioStale=false;pianoBuffers.clear();if(old&&old.state!=="closed")old.close().catch(()=>{});}
+async function readyAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}if(audioStale||audioCtx?.state==="closed"||audioCtx?.state==="interrupted")resetAudio();audioCtx??=new(window.AudioContext||window.webkitAudioContext)();const ctx=audioCtx;try{await Promise.race([ctx.resume(),new Promise((_,reject)=>setTimeout(()=>reject(Error("resume timeout")),1200))]);if(ctx.state!=="running")throw Error("interrupted");const t=ctx.currentTime;await new Promise(r=>setTimeout(r,80));if(ctx.currentTime<=t)throw Error("clock stopped");}catch(e){audioStale=true;throw e;}}
+function invalidateAudio(){audioStale=true;generation++;}
+document.addEventListener("visibilitychange",invalidateAudio);window.addEventListener("blur",invalidateAudio);window.addEventListener("focus",invalidateAudio);window.addEventListener("pagehide",()=>{invalidateAudio();saveProgress()});window.addEventListener("pageshow",invalidateAudio);
+document.addEventListener("click",e=>{if(e.target.closest("#keyboard,#voicings,#resetSound")&&audioStale)resetAudio()},true);
+el("resetSound").onclick=async()=>{resetAudio();await soundKey(0);};
 function playPianoSample(ctx, buffer, key, root, start, duration) {
   const source = ctx.createBufferSource();
   const envelope = ctx.createGain();
