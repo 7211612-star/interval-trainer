@@ -83,7 +83,7 @@ html,body,button{touch-action:manipulation}.settings-options#modes{grid-template
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). В мелодическом миноре вверх повышаются VI и VII ступени, вниз звучит натуральный минор. В восходящем виде S и D мажорные. Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тональности · v1.18</small></main><script>
+<small style="grid-column:1/-1;text-align:center">Тональности · v1.19</small></main><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -258,8 +258,8 @@ let activeSlot=null,zoom=44;el("collapsePiano").onclick=()=>{const p=el("piano")
   }
 }
 
-function drawKeys(group){
-  renderNotation(group.length?[group]:[],group.length>4);
+function drawKeys(group,absolute=null){
+  renderNotation(group.length?[group]:[],group.length>4,false,absolute?[absolute]:null);
   const pitches=[];
   for(const note of group){
     let p=pitchClass(note);
@@ -267,7 +267,7 @@ function drawKeys(group){
     pitches.push(p);
   }
   el("keyboard").querySelectorAll("[data-note]").forEach(key=>{
-    const i=pitches.indexOf(Number(key.dataset.note));key.classList.toggle("hit",i>=0&&!key.classList.contains("split"));key.querySelectorAll("[data-spelling]").forEach(b=>b.classList.toggle("hit",i>=0&&b.dataset.spelling===group[i]));
+    const i=(absolute||pitches).indexOf(Number(key.dataset.note));key.classList.toggle("hit",i>=0&&!key.classList.contains("split"));key.querySelectorAll("[data-spelling]").forEach(b=>b.classList.toggle("hit",i>=0&&b.dataset.spelling===group[i]));
   });
   el("playing").textContent=group.map(n=>noteName(n)+" ("+symbol(n)+")").join(" — ");
 }
@@ -296,11 +296,11 @@ function triad(d,n=notes){return [0,2,4].map(j=>n[(d+j)%7]);}
 function audioButtons(groups,visual=true){const row=document.createElement("div");row.className="audio-actions";for(const [label,arp] of [["▶ Вместе",false],["▶ По очереди",true]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>playGroups(groups,arp,visual);row.append(b);}el("voicings").append(row);}
 let earOrder=[],targetDegree=0,resolution=[];const romans=["I","II","III","IV","V","VI","VII"];function action(label,fn){const b=document.createElement("button");b.type="button";b.textContent="▶ "+label;b.onclick=fn;el("voicings").append(b);}function scaleGroups(n=notes){return [...n,n[0]].map((x,i)=>[x]);}function playScale(desc=false,visual=true){const n=desc&&melodic?scale(count,true):notes;const p=pitchesFor([...n,n[0]]);if(desc)p.reverse();if(visual)renderNotation([[...n,n[0]]],true,desc);else renderNotation([]);playAbsolute(p,visual);}async function playAbsolute(p,visual=true){const token=++generation;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));try{if(navigator.audioSession)navigator.audioSession.type="playback";await readyAudio();await Promise.all(p.map(async n=>{const root=Math.round(n/3);if(!pianoBuffers.has(root))pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(e=>{pianoBuffers.delete(root);throw e}));await pianoBuffers.get(root)}));if(token!==generation)return;const start=audioCtx.currentTime+.05;for(let i=0;i<p.length;i++){const n=p[i],root=Math.round(n/3),at=start+i*.34;playPianoSample(audioCtx,await pianoBuffers.get(root),n,root*3,at,.48);if(visual)flash(n,(at-audioCtx.currentTime)*1000,450,token)}el("soundStatus").textContent=""}catch{el("soundStatus").textContent="Не удалось воспроизвести гамму."}}function referenceButtons(){action("Гамма ↑",()=>playScale());action("Гамма ↓",()=>playScale(true));action("Тоника",()=>playGroups([triad(0)]));}
 let notationState={groups:[],arp:false,desc:false};
-function renderNotation(groups,arp=false,desc=false){
- notationState={groups,arp,desc};const host=el("notation");host.replaceChildren();if(!groups.length)return;
+function renderNotation(groups,arp=false,desc=false,absolute=null){
+ notationState={groups,arp,desc,absolute};const host=el("notation");host.replaceChildren();if(!groups.length)return;
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
  const entries=[];let column=0;
- for(const group of groups){const p=pitchesFor(group);let prev=-1;const list=group.map((n,i)=>{let d=letters.indexOf(n[0])+7*Math.round((p[i]-pitchClass(n))/12);while(d<=prev)d+=7;prev=d;return {n,p:p[i],d};});if(desc)list.reverse();for(const item of list){entries.push({...item,col:column});if(arp)column++;}if(!arp)column++;}
+ for(const [gi,group] of groups.entries()){const p=absolute?.[gi]||pitchesFor(group);let prev=-1;const list=group.map((n,i)=>{let d=letters.indexOf(n[0])+7*Math.round((p[i]-pitchClass(n))/12);while(d<=prev)d+=7;prev=d;return {n,p:p[i],d};});if(desc)list.reverse();for(const item of list){entries.push({...item,col:column});if(arp)column++;}if(!arp)column++;}
  const signs=Math.abs(count),left=48+signs*12,width=Math.max(330,left+column*34+18),top=32+Math.max(0,...entries.map(e=>e.d-12))*5;
  svg.setAttribute("viewBox","0 0 "+width+" "+(top+102));svg.setAttribute("role","img");svg.setAttribute("aria-label","Ноты на нотном стане");
  const add=(tag,attrs,txt)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt)e.textContent=txt;svg.append(e);return e;};
@@ -321,7 +321,7 @@ function renderNotation(groups,arp=false,desc=false){
  if(!arp&&el("showLabels").checked)groups.forEach((g,i)=>add("text",{x:left+(i+.5)*(width-left-12)/column,y:top+85,"font-size":9,"text-anchor":"middle",fill:"#49328a"},g.map(noteName).join("–")));
  host.append(svg);
 }
-function displaySettings(){el("notation").hidden=!el("showNotation").checked;document.querySelector(".piano-scroll").hidden=!el("showKeyboard").checked;el("keyboard").querySelectorAll(".white").forEach(k=>{k.style.fontSize=el("showLabels").checked?"":"0"});renderNotation(notationState.groups,notationState.arp,notationState.desc);}
+function displaySettings(){el("notation").hidden=!el("showNotation").checked;document.querySelector(".piano-scroll").hidden=!el("showKeyboard").checked;el("keyboard").querySelectorAll(".white").forEach(k=>{k.style.fontSize=el("showLabels").checked?"":"0"});renderNotation(notationState.groups,notationState.arp,notationState.desc,notationState.absolute);}
 for(const id of ["showNotation","showKeyboard","showLabels"]){const c=el(id);c.checked=localStorage.getItem("keys-"+id)!=="off";c.onchange=()=>{localStorage.setItem("keys-"+id,c.checked?"on":"off");displaySettings()};}
 let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress(){try{localStorage.setItem("keysProgressV1",JSON.stringify({round,step,count,minor,harmonic,melodic,deck,mode,limit,questionDegree,solved,values:[...el("fields").querySelectorAll("input:checked,select")].map(x=>({name:x.name,value:x.value}))}));}catch{}}function seriesSteps(){return [0,1,2,3,4,5,6,7,10,8,...(minor?[9]:[])];}function render() {
   generation++;solved=false;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));
@@ -365,7 +365,7 @@ el("form").onsubmit=e=>{
   }
   answers.forEach(a=>a.group.disabled=true);
   solved=true;syncSlots();showPiano();if(step===1){circle(!minor);const g=el("fields").lastElementChild;g.querySelector("legend").textContent="Параллельные тональности на квинтовом круге";g.querySelectorAll("input").forEach(x=>{x.required=false;x.disabled=true});g.disabled=true;g.querySelectorAll("svg text").forEach(t=>{if([symbol(notes[0])+(minor?"m":""),symbol(scale(count,!minor)[0])+(!minor?"m":"")].includes(t.textContent)){t.setAttribute("fill","#7449e8");t.setAttribute("text-decoration","underline");t.setAttribute("font-weight","900");}});}
-  referenceButtons();if(step===10){const p=pitchesFor(notes),d=targetDegree,end=({1:0,3:2,5:4,6:7})[d];const ns=end===undefined?[notes[d]]:[notes[d],notes[end%7]];drawKeys(ns);renderNotation([ns],true);const play=()=>playAbsolute(end===undefined?[p[d]]:[p[d],end===7?p[0]+12:p[end]]);action(end===undefined?"Ступень":"Разрешение",play);if(autoSound&&!restoring)play();}if(step===9){drawKeys(notes);}const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]]);action("Ответ",()=>playGroups([[notes[targetDegree]]]));}else if(step===8){drawKeys(resolution);action("Разрешение",()=>playResolution());}if(autoSound&&!restoring){if(step===2||step===9)playScale();else if(step===3)playGroups([[notes[questionDegree%7]]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playGroups([[notes[targetDegree]]]);else if(step===8)playResolution();else if(step<2)playGroups([[scale(count,step===1?!minor:minor)[0]]]);}
+  referenceButtons();if(step===10){const p=pitchesFor(notes),d=targetDegree,end=({1:0,3:2,5:4,6:7})[d];const ns=end===undefined?[notes[d]]:[notes[d],notes[end%7]];drawKeys(ns);renderNotation([ns],true);const play=()=>playAbsolute(end===undefined?[p[d]]:[p[d],end===7?p[0]+12:p[end]]);action(end===undefined?"Ступень":"Разрешение",play);if(autoSound&&!restoring)play();}if(step===9){drawKeys(notes);}const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]],[pitchesFor(notes)[targetDegree]]);action("Ответ",()=>playAbsolute([pitchesFor(notes)[targetDegree]]));}else if(step===8){drawKeys(resolution);action("Разрешение",()=>playResolution());}if(autoSound&&!restoring){if(step===2||step===9)playScale();else if(step===3)playGroups([[notes[questionDegree%7]]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playAbsolute([pitchesFor(notes)[targetDegree]]);else if(step===8)playResolution();else if(step<2)playGroups([[scale(count,step===1?!minor:minor)[0]]]);}
   el("message").textContent="Верно! "+answers.map(a=>a.read?a.expected.split(",").map(noteName).join("–"):a.expected).join(" · ");
   el("submit").hidden=true;el("next").hidden=false;
   el("next").textContent=(mode>=0||step===seriesSteps().at(-1))?"Следующее задание →":"Дальше →";el("next").focus();saveProgress();
