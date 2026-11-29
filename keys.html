@@ -70,9 +70,9 @@ main>*{min-width:0}.choices label{min-width:0}.app-header .settings-body{inset-i
  #piano,main>details{grid-column:2}
  main{grid-template-rows:auto auto auto auto 1fr}
 }
-html,body,button{touch-action:manipulation}.settings-options#modes{grid-template-columns:repeat(4,minmax(0,1fr))}.wheel-field svg{width:min(100%,440px);height:auto;margin:auto}.note-selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:5px}.note-selects label{margin:0;font-size:12px}.note-selects select{padding:7px 3px}.audio-actions{display:flex;gap:6px;flex-wrap:wrap}.white.sounding{background:#ffcf77!important}.black.sounding{background:#d78a28!important}#voicings button{min-height:36px;font-size:13px;padding:6px 9px}.audio-actions{width:100%}#autoSound{width:100%;margin-bottom:8px} #notation svg{width:100%;height:auto;margin:0}#notation{overflow-x:auto}#notation svg{min-width:300px}#notation .active-note{fill:#d78a28;stroke:#d78a28}#notation[hidden],.piano-scroll[hidden]{display:none}#displayOptions{display:flex;flex-wrap:wrap;gap:8px}#displayOptions label{font-size:12px;margin:4px 0} main{position:relative;padding-top:26px}.home-back{position:absolute;top:2px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:40px;height:24px;color:#7950c2;text-decoration:none;border-radius:8px;z-index:5}.home-back svg{width:20px;height:20px;margin:0}.home-back:hover{background:#e8e0fa}.home-back:focus-visible{outline:2px solid #7950c2}.app-header{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}.app-header .compact-settings{justify-self:end;min-width:0;box-shadow:none}.app-header .compact-settings summary{font-size:clamp(10px,3vw,13px);padding:7px 8px;gap:4px;white-space:nowrap}.app-header #summary{overflow:hidden;text-overflow:ellipsis;min-width:0}.app-header .settings-body{inset-inline:0}@media(min-width:1000px){main{grid-template-rows:auto auto auto 1fr}.task{grid-row:3/span 2}} </style></head><body><main>
+html,body,button{touch-action:manipulation}.settings-options#modes{grid-template-columns:repeat(4,minmax(0,1fr))}.wheel-field svg{width:min(100%,440px);height:auto;margin:auto}.note-selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:5px}.note-selects label{margin:0;font-size:12px}.note-selects select{padding:7px 3px}.audio-actions{display:flex;gap:6px;flex-wrap:wrap}.white.sounding{background:#ffcf77!important}.black.sounding{background:#d78a28!important}#voicings button{min-height:36px;font-size:13px;padding:6px 9px}.audio-actions{width:100%}#autoSound{width:100%;margin-bottom:8px} #notation svg{width:100%;height:auto;margin:0}#notation{overflow-x:auto}#notation svg{min-width:300px}#notation .active-note{fill:#d78a28;stroke:#d78a28}#notation[hidden],.piano-scroll[hidden]{display:none}#displayOptions{display:flex;flex-wrap:wrap;gap:8px}#displayOptions label{font-size:12px;margin:4px 0} main{position:relative;padding-top:26px}.home-back{position:absolute;top:2px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:40px;height:24px;color:#7950c2;text-decoration:none;border-radius:8px;z-index:5}.home-back svg{width:20px;height:20px;margin:0}.home-back:hover{background:#e8e0fa}.home-back:focus-visible{outline:2px solid #7950c2}.app-header{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}.app-header .compact-settings{justify-self:end;min-width:0;box-shadow:none}.app-header .compact-settings summary{font-size:clamp(10px,3vw,13px);padding:7px 8px;gap:4px;white-space:nowrap}.app-header #summary{overflow:hidden;text-overflow:ellipsis;min-width:0}.app-header .settings-body{inset-inline:0}@media(min-width:1000px){main{grid-template-rows:auto auto auto 1fr}.task{grid-row:2/span 2}} main{gap:9px}.prompt{grid-template-columns:1fr;grid-template-areas:"progress" "question" "staff";gap:5px}#question{text-align:center;font-size:clamp(16px,2.4vw,20px)}#staff{display:flex;justify-content:center}#staff:empty{display:none}#staff svg{width:auto;height:68px;max-width:100%}.task,#form,#fields{gap:8px}.task .choice-block legend:empty{display:none}main>section{padding:12px} </style></head><body><main>
 <a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><header class="app-header"><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary><span aria-hidden="true">⚙</span><span id="summary"></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><strong>Отображение</strong><div id="displayOptions"><label><input type="checkbox" id="showNotation" checked> Нотный стан</label><label><input type="checkbox" id="showKeyboard" checked> Клавиатура</label><label><input type="checkbox" id="showLabels" checked> Подписи нот</label></div><button type="button" id="autoSound">Автоозвучивание: вкл.</button><button type="button" id="closeSettings">Свернуть настройки</button></div></details></header>
-<p>Прочитай знаки при ключе, найди пару тональностей и построй главные трезвучия.</p>
+
 
 <section class="task"><div class="prompt"><small id="progress"></small><h2 id="question"></h2><div id="staff"></div></div>
 <form id="form"><div id="fields"></div><button id="submit">Проверить</button></form>
@@ -83,7 +83,7 @@ html,body,button{touch-action:manipulation}.settings-options#modes{grid-template
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тональности · v1.4</small></main><script>
+<small style="grid-column:1/-1;text-align:center">Тональности · v1.5</small></main><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -107,9 +107,9 @@ function signature(count) {
   const mark = count<0 ? "♭" : "♯";
   const notes = [...order.slice(0,Math.abs(count))];
   const description = notes.length ? notes.map(n=>noteName(n)+mark).join(", ") : "Без знаков";
-  const lines = [16,26,36,46,56].map(y=>'<path d="M2 '+y+'h255" stroke="#585064"/>').join("");
-  const signs = notes.map((_,i)=>'<text x="'+(56+22*i)+'" y="'+(positions[i]+(count<0?2:8))+'" font-size="29">'+mark+'</text>').join("");
-  return '<svg viewBox="0 0 260 75" role="img" aria-label="'+description+'">'+lines+'<text x="6" y="55" font-family="Segoe UI Symbol,serif" font-size="54">𝄞</text>'+signs+'</svg>';
+  const width=60+notes.length*19;const lines = [16,26,36,46,56].map(y=>'<path d="M2 '+y+'h'+(width-4)+'" stroke="#585064"/>').join("");
+  const signs = notes.map((_,i)=>'<text x="'+(40+19*i)+'" y="'+(positions[i]+(count<0?2:8))+'" font-size="29">'+mark+'</text>').join("");
+  return '<svg viewBox="0 0 '+width+' 75" role="img" aria-label="'+description+'">'+lines+'<text x="6" y="55" font-family="Segoe UI Symbol,serif" font-size="54">𝄞</text>'+signs+'</svg>';
 }
 let round=0, step=0, count, minor, harmonic, notes, answers=[];
 let deck=[],mode=-1,limit=2,autoSound=localStorage.getItem("keysAutoSound")!=="off",generation=0,solved=false;
@@ -195,7 +195,7 @@ function pitchClass(name){
 
 const pianoFiles=["C4.mp3","Ds4.mp3","Fs4.mp3","A4.mp3","C5.mp3","Ds5.mp3","Fs5.mp3","A5.mp3","C6.mp3","Ds6.mp3","Fs6.mp3","A6.mp3","C7.mp3"];
 const pianoBuffers=new Map();
-let audioCtx;
+let audioCtx, audioStale=false;async function readyAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}if(audioStale||audioCtx?.state==="closed"||audioCtx?.state==="interrupted"){const old=audioCtx;audioCtx=null;audioStale=false;if(old&&old.state!=="closed")old.close().catch(()=>{});}audioCtx??=new(window.AudioContext||window.webkitAudioContext)();const ctx=audioCtx;if(ctx.state!=="running"){await Promise.race([ctx.resume(),new Promise((_,reject)=>setTimeout(()=>reject(Error("Audio resume timeout")),1500))]);}if(ctx.state!=="running"){audioStale=true;throw Error("Audio interrupted");}}document.addEventListener("visibilitychange",()=>{if(document.hidden){audioStale=true;generation++;}});window.addEventListener("pagehide",()=>{audioStale=true;saveProgress()});window.addEventListener("pageshow",e=>{if(e.persisted)audioStale=true});
 function playPianoSample(ctx, buffer, key, root, start, duration) {
   const source = ctx.createBufferSource();
   const envelope = ctx.createGain();
@@ -220,8 +220,7 @@ function playPianoSample(ctx, buffer, key, root, start, duration) {
 async function soundKey(note){
   try {
     try { if(navigator.audioSession)navigator.audioSession.type="playback"; } catch {}
-    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
-    await audioCtx.resume();
+    await readyAudio();
     const root=Math.round(note/3);
     if(!pianoBuffers.has(root)){
       pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(response=>{
@@ -276,7 +275,7 @@ function showPiano(){
     button.textContent=names[i];
     button.onclick=()=>{
       for(const b of bar.children)b.setAttribute("aria-pressed",String(b===button));
-      drawKeys(triad(d));if(solved)playGroups([triad(d)]);
+      drawKeys(triad(d));if(solved&&!restoring)playGroups([triad(d)]);
     };
     bar.append(button);
   });
@@ -286,10 +285,10 @@ function dominantNotes(){const n=[...notes];if(minor&&!harmonic)n[6]=raised(n[6]
 function noteFields(label,expected){const group=document.createElement("fieldset");group.className="choice-block";const legend=document.createElement("legend");legend.textContent=label;group.append(legend);const row=document.createElement("div");row.className="note-selects";expected.forEach((n,i)=>{const l=document.createElement("label");l.textContent=String(i+1);const sel=document.createElement("select");sel.required=true;sel.add(new Option("—",""));for(const letter of letters)for(const acc of ["bb","b","","#","##"]){const v=letter+acc;sel.add(new Option(noteName(v),v));}l.append(sel);row.append(l);});group.append(row);el("fields").append(group);answers.push({group,expected:expected.join(","),read:()=>[...row.querySelectorAll("select")].map(x=>x.value).join(",")});}
 function flash(n,delay,duration,token){setTimeout(()=>{if(token!==generation)return;const nodes=el("notation").querySelectorAll(`[data-pitch="${n}"]`);nodes.forEach(k=>k.classList.add("active-note"));setTimeout(()=>{if(token===generation)nodes.forEach(k=>k.classList.remove("active-note"))},duration)},Math.max(0,delay));setTimeout(()=>{if(token!==generation)return;const k=el("keyboard").querySelector(`[data-note="${n}"]`);if(!k)return;k.classList.add("sounding");setTimeout(()=>{if(token===generation)k.classList.remove("sounding")},duration)},Math.max(0,delay));}
 function pitchesFor(group){const p=[];for(const n of group){let v=pitchClass(n);while(p.length&&v<=p.at(-1))v+=12;p.push(v);}return p;}
-async function playGroups(groups,arp=false,visual=true){const token=++generation;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));try{try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}audioCtx??=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();const pitches=groups.map(pitchesFor);if(visual)renderNotation(groups,arp);else renderNotation([]);await Promise.all([...new Set(pitches.flat().map(n=>Math.round(n/3)))].map(async root=>{if(!pianoBuffers.has(root))pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(e=>{pianoBuffers.delete(root);throw e}));await pianoBuffers.get(root)}));if(token!==generation)return;let start=audioCtx.currentTime+.05;for(const group of pitches){for(let i=0;i<group.length;i++){const n=group[i],root=Math.round(n/3);const at=start+(arp?i*.28:0);playPianoSample(audioCtx,await pianoBuffers.get(root),n,root*3,at,arp?.48:.9);if(visual)flash(n,(at-audioCtx.currentTime)*1000,arp?450:850,token);}start+=arp?group.length*.28+.25:1.05;}el("soundStatus").textContent="";}catch{el("soundStatus").textContent="Не удалось воспроизвести звук.";}}
+async function playGroups(groups,arp=false,visual=true){const token=++generation;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));try{try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}await readyAudio();const pitches=groups.map(pitchesFor);if(visual)renderNotation(groups,arp);else renderNotation([]);await Promise.all([...new Set(pitches.flat().map(n=>Math.round(n/3)))].map(async root=>{if(!pianoBuffers.has(root))pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(e=>{pianoBuffers.delete(root);throw e}));await pianoBuffers.get(root)}));if(token!==generation)return;let start=audioCtx.currentTime+.05;for(const group of pitches){for(let i=0;i<group.length;i++){const n=group[i],root=Math.round(n/3);const at=start+(arp?i*.28:0);playPianoSample(audioCtx,await pianoBuffers.get(root),n,root*3,at,arp?.48:.9);if(visual)flash(n,(at-audioCtx.currentTime)*1000,arp?450:850,token);}start+=arp?group.length*.28+.25:1.05;}el("soundStatus").textContent="";}catch{el("soundStatus").textContent="Не удалось воспроизвести звук.";}}
 function triad(d,n=notes){return [0,2,4].map(j=>n[(d+j)%7]);}
 function audioButtons(groups,visual=true){const row=document.createElement("div");row.className="audio-actions";for(const [label,arp] of [["▶ Вместе",false],["▶ По очереди",true]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>playGroups(groups,arp,visual);row.append(b);}el("voicings").append(row);}
-let earOrder=[],targetDegree=0,resolution=[];const romans=["I","II","III","IV","V","VI","VII"];function action(label,fn){const b=document.createElement("button");b.type="button";b.textContent="▶ "+label;b.onclick=fn;el("voicings").append(b);}function scaleGroups(n=notes){return [...n,n[0]].map((x,i)=>[x]);}function playScale(desc=false){const p=pitchesFor([...notes,notes[0]]);if(desc)p.reverse();renderNotation([[...notes,notes[0]]],true,desc);playAbsolute(p);}async function playAbsolute(p){const token=++generation;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));try{if(navigator.audioSession)navigator.audioSession.type="playback";audioCtx??=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();await Promise.all(p.map(async n=>{const root=Math.round(n/3);if(!pianoBuffers.has(root))pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(e=>{pianoBuffers.delete(root);throw e}));await pianoBuffers.get(root)}));if(token!==generation)return;const start=audioCtx.currentTime+.05;for(let i=0;i<p.length;i++){const n=p[i],root=Math.round(n/3),at=start+i*.34;playPianoSample(audioCtx,await pianoBuffers.get(root),n,root*3,at,.48);flash(n,(at-audioCtx.currentTime)*1000,450,token)}el("soundStatus").textContent=""}catch{el("soundStatus").textContent="Не удалось воспроизвести гамму."}}function referenceButtons(){action("Гамма ↑",()=>playScale());action("Гамма ↓",()=>playScale(true));action("Тоника",()=>playGroups([triad(0)]));}
+let earOrder=[],targetDegree=0,resolution=[];const romans=["I","II","III","IV","V","VI","VII"];function action(label,fn){const b=document.createElement("button");b.type="button";b.textContent="▶ "+label;b.onclick=fn;el("voicings").append(b);}function scaleGroups(n=notes){return [...n,n[0]].map((x,i)=>[x]);}function playScale(desc=false){const p=pitchesFor([...notes,notes[0]]);if(desc)p.reverse();renderNotation([[...notes,notes[0]]],true,desc);playAbsolute(p);}async function playAbsolute(p){const token=++generation;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));try{if(navigator.audioSession)navigator.audioSession.type="playback";await readyAudio();await Promise.all(p.map(async n=>{const root=Math.round(n/3);if(!pianoBuffers.has(root))pianoBuffers.set(root,fetch("./sounds/"+pianoFiles[root]).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(e=>{pianoBuffers.delete(root);throw e}));await pianoBuffers.get(root)}));if(token!==generation)return;const start=audioCtx.currentTime+.05;for(let i=0;i<p.length;i++){const n=p[i],root=Math.round(n/3),at=start+i*.34;playPianoSample(audioCtx,await pianoBuffers.get(root),n,root*3,at,.48);flash(n,(at-audioCtx.currentTime)*1000,450,token)}el("soundStatus").textContent=""}catch{el("soundStatus").textContent="Не удалось воспроизвести гамму."}}function referenceButtons(){action("Гамма ↑",()=>playScale());action("Гамма ↓",()=>playScale(true));action("Тоника",()=>playGroups([triad(0)]));}
 let notationState={groups:[],arp:false,desc:false};
 function renderNotation(groups,arp=false,desc=false){
  notationState={groups,arp,desc};const host=el("notation");host.replaceChildren();if(!groups.length)return;
@@ -318,26 +317,26 @@ function renderNotation(groups,arp=false,desc=false){
 }
 function displaySettings(){el("notation").hidden=!el("showNotation").checked;document.querySelector(".piano-scroll").hidden=!el("showKeyboard").checked;el("keyboard").querySelectorAll(".white").forEach(k=>{k.style.fontSize=el("showLabels").checked?"":"0"});renderNotation(notationState.groups,notationState.arp,notationState.desc);}
 for(const id of ["showNotation","showKeyboard","showLabels"]){const c=el(id);c.checked=localStorage.getItem("keys-"+id)!=="off";c.onchange=()=>{localStorage.setItem("keys-"+id,c.checked?"on":"off");displaySettings()};}
-function render() {
+let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress(){try{localStorage.setItem("keysProgressV1",JSON.stringify({round,step,count,minor,harmonic,deck,mode,limit,questionDegree,solved,values:[...el("fields").querySelectorAll("input:checked,select")].map(x=>({name:x.name,value:x.value}))}));}catch{}}function render() {
   generation++;solved=false;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));
   el("voicings").replaceChildren();
   drawKeys([]);
   answers=[]; el("fields").replaceChildren(); el("message").textContent="";
   el("next").hidden=true; el("submit").hidden=false;
   el("progress").textContent="Задание "+(round+1)+(mode<0?" · Шаг "+(step+1)+" из 9":"");
-  el("staff").innerHTML=signature(count);
+  el("staff").innerHTML=step===0?signature(count):"";
   const key=keyName(notes[0],minor);
   if(step<2) {
     const target=step===0 ? minor : !minor;
-    el("question").textContent=step===0 ? "Какая "+(minor?"минорная":"мажорная")+" тональность имеет эти знаки?" : "Какая тональность параллельна "+key.split(" · ")[1]+"?";
+    el("question").textContent=step===0 ? "Определи "+(minor?"минорную":"мажорную")+" тональность" : "Какая тональность параллельна "+key.split(" · ")[1]+"?";
     const choices=majorRoots.map((_,i)=>keyName(scale(i-7,target)[0],target));
     if(step===1) circle(target);
-    else field("Тональность",keyName(scale(count,target)[0],target),choices);
+    else field("",keyName(scale(count,target)[0],target),choices);
   } else if(step===2){el("question").textContent="Построй гамму · "+key+(harmonic?" (гармонический минор)":"");noteFields("I — VII ступени",notes);}
-  else if(step===3){const d=Math.floor(Math.random()*7);el("question").textContent="Назови "+["I","II","III","IV","V","VI","VII"][d]+" ступень · "+key+(harmonic?" (гармонический минор)":"");noteFields("Нота",[notes[d]]);}
+  else if(step===3){const d=restoreDegree??Math.floor(Math.random()*7);questionDegree=d;el("question").textContent="Назови "+["I","II","III","IV","V","VI","VII"][d]+" ступень · "+key+(harmonic?" (гармонический минор)":"");noteFields("Нота",[notes[d]]);}
   else if(step===5){el("question").textContent="Построй доминантсептаккорд · "+key;noteFields("D7 — от основного тона",[4,6,1,3].map(d=>dominantNotes()[d]));}
-  else if(step===6){el("question").textContent="Определи функцию на слух · "+key;const d=[0,3,4][Math.floor(Math.random()*3)];earOrder=[triad(0),triad(d,dominantNotes())];audioButtons(earOrder,false);field("Функция второго аккорда",({0:"T · Тоника",3:"S · Субдоминанта",4:"D · Доминанта"})[d],["T · Тоника","S · Субдоминанта","D · Доминанта"]);}
-  else if(step===7){targetDegree=Math.floor(Math.random()*7);el("question").textContent="Какая ступень звучит? · "+key;referenceButtons();action("Загаданная нота",()=>playGroups([[notes[targetDegree]]],false,solved));field("Ступень",romans[targetDegree]+" · "+romans[targetDegree],romans.map(x=>x+" · "+x));}
+  else if(step===6){el("question").textContent="Определи функцию на слух · "+key;const d=restoreDegree??[0,3,4][Math.floor(Math.random()*3)];questionDegree=d;earOrder=[triad(0),triad(d,dominantNotes())];audioButtons(earOrder,false);field("Функция второго аккорда",({0:"T · Тоника",3:"S · Субдоминанта",4:"D · Доминанта"})[d],["T · Тоника","S · Субдоминанта","D · Доминанта"]);}
+  else if(step===7){targetDegree=restoreDegree??Math.floor(Math.random()*7);questionDegree=targetDegree;el("question").textContent="Какая ступень звучит? · "+key;referenceButtons();action("Загаданная нота",()=>playGroups([[notes[targetDegree]]],false,solved));field("Ступень",romans[targetDegree]+" · "+romans[targetDegree],romans.map(x=>x+" · "+x));}
   else if(step===8){targetDegree=6;resolution=[notes[6],notes[0]];el("question").textContent="Разреши VII ступень в тонику · "+key;referenceButtons();action("VII ступень",()=>playGroups([[resolution[0]]]));noteFields("Нота разрешения",[resolution[1]]);}
   else {
     el("question").textContent="Главные трезвучия · "+key+(minor ? (harmonic?" (гармонический минор)":" (натуральный минор)"):"");
@@ -348,6 +347,7 @@ function render() {
       field(label+" · "+(m?fn.toLowerCase():fn)+"₅₃",keyName(notes[degree],m),choices);noteFields("Ноты трезвучия",triad(degree));
     }
   }
+  restoreDegree=null;if(!restoring)saveProgress();
 }
 el("form").onsubmit=e=>{
   e.preventDefault();
@@ -368,14 +368,11 @@ el("form").onsubmit=e=>{
   }
   answers.forEach(a=>a.group.disabled=true);
   solved=true;showPiano();
-  referenceButtons();const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]]);action("Ответ",()=>playGroups([[notes[targetDegree]]]));}else if(step===8){drawKeys(resolution);action("Разрешение",()=>playGroups([resolution],true));}if(autoSound){if(step===2)playScale();else if(step===3)playGroups([[answers[0].expected]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playGroups([[notes[targetDegree]]]);else if(step===8)playGroups([resolution],true);else if(step<2)playGroups([[scale(count,step===1?!minor:minor)[0]]]);}
+  referenceButtons();const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]]);action("Ответ",()=>playGroups([[notes[targetDegree]]]));}else if(step===8){drawKeys(resolution);action("Разрешение",()=>playGroups([resolution],true));}if(autoSound&&!restoring){if(step===2)playScale();else if(step===3)playGroups([[answers[0].expected]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playGroups([[notes[targetDegree]]]);else if(step===8)playGroups([resolution],true);else if(step<2)playGroups([[scale(count,step===1?!minor:minor)[0]]]);}
   el("message").textContent="Верно! "+answers.map(a=>a.read?a.expected.split(",").map(noteName).join("–"):a.expected).join(" · ");
   el("submit").hidden=true;el("next").hidden=false;
-  el("next").textContent=(mode>=0||step===8)?"Следующее задание →":"Дальше →";el("next").focus();
+  el("next").textContent=(mode>=0||step===8)?"Следующее задание →":"Дальше →";el("next").focus();saveProgress();
 };
 el("next").onclick=()=>{if(mode>=0||step===8){round++;begin();}else{step++;render();} el("fields").querySelector("input,select")?.focus();};
-settings();
-initKeyboard();
-displaySettings();
-begin();
+el("form").addEventListener("change",saveProgress);el("fields").addEventListener("click",()=>setTimeout(saveProgress,0));let saved;try{saved=JSON.parse(localStorage.getItem("keysProgressV1"))}catch{}if(saved&&Number.isInteger(saved.count)&&Math.abs(saved.count)<=7&&Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=8){({round,step,count,minor,harmonic,deck,mode,limit}=saved);notes=scale(count,minor);if(harmonic)notes[6]=raised(notes[6]);restoreDegree=saved.questionDegree;restoring=true;}settings();initKeyboard();displaySettings();if(restoring){render();const selects=[...el("fields").querySelectorAll("select")];let i=0;for(const v of saved.values||[]){if(v.name){const input=[...el("fields").querySelectorAll("input")].find(x=>x.name===v.name&&x.value===v.value);if(input)input.checked=true;}else if(selects[i])selects[i++].value=v.value;}if(saved.solved)el("form").onsubmit({preventDefault(){}});restoring=false;saveProgress();}else begin();
 </script></body></html>
