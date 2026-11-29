@@ -85,7 +85,7 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). В мелодическом миноре вверх повышаются VI и VII ступени, вниз звучит натуральный минор. В восходящем виде S и D мажорные. Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.30</small></main><script>
+<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.31</small></main><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -108,7 +108,7 @@ function signature(count) {
  const n=Math.abs(count),width=320;
  const lines=[20,30,40,50,60].map(y=>'<path d="M4 '+y+'H'+(width-4)+'" stroke="#51495f" stroke-width="1"/>').join("");
  const signs=Array.from({length:n},(_,i)=>{const x=58+i*23,y=positions[i];return count<0?'<path d="M'+x+' '+(y-14)+'v20c15 -8 12 -18 0 -10" fill="none" stroke="#302748" stroke-width="2.2" stroke-linejoin="round"/>':'<g transform="translate('+x+' '+y+')" stroke="#302748" fill="none"><path d="M-3 -12v24M4 -14v24" stroke-width="1.8"/><path d="M-8 -3l17 -4M-8 5l17 -4" stroke-width="3"/></g>';}).join("");
- return '<svg viewBox="0 12 '+width+' 58" role="img" aria-label="Ключевые знаки">'+lines+'<text x="9" y="59" font-family="serif" font-size="54" fill="#302748">𝄞</text>'+signs+'</svg>';
+ return '<svg viewBox="0 -3 '+width+' 76" role="img" aria-label="Ключевые знаки">'+lines+'<text x="9" y="59" font-family="serif" font-size="54" fill="#302748">𝄞</text>'+signs+'</svg>';
 }
 const kindNames=["Натуральный","Гармонический","Мелодический"];let kinds;try{kinds=JSON.parse(localStorage.getItem("keysMinorKinds"))}catch{}if(!Array.isArray(kinds)||!kinds.some(k=>[0,1,2].includes(k)))kinds=[0,1,2];kinds=kinds.filter(k=>[0,1,2].includes(k));let melodic=false;function kind(){return melodic?2:harmonic?1:0}function formLabel(){return minor?" · "+kindNames[kind()].toLowerCase()+" минор":""}function currentScale(){const n=scale(count,minor);if(minor&&(harmonic||melodic))n[6]=raised(n[6]);if(minor&&melodic)n[5]=raised(n[5]);return n;}let round=0, step=0, count, minor, harmonic, notes, answers=[];
 const sectionConfig={keys:{title:"Тональности и гаммы",steps:[0,1,2,3]},ear:{title:"Ладовый слух",steps:[10,7,8,9]},harmony:{title:"Аккорды и гармония",steps:[4,6,5]},all:{title:"Комплексная тренировка",steps:[0,1,2,3,10,7,8,9,4,6,5]}};const requestedSection=new URLSearchParams(location.search).get("section");const section=Object.hasOwn(sectionConfig,requestedSection)?requestedSection:"keys";const config=sectionConfig[section];const progressKey="keysProgressV2-"+section;document.querySelector("h1").textContent=config.title;document.title=config.title+" · Музыкальные тренажёры";let deck=[],mode=-1,limit=2,autoSound=localStorage.getItem("keysAutoSound")!=="off",generation=0,solved=false;
