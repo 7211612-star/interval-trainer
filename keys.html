@@ -89,7 +89,8 @@ function field(label,expected,options){
     const input=document.createElement("input");
     input.type="radio";input.name=name;input.value=value;input.required=true;
     const caption=document.createElement("span");
-    caption.textContent=value;
+    input.setAttribute("aria-label",value);
+    caption.textContent=value.split(" · ")[1];
     tile.append(input,caption);choices.append(tile);
   }
   group.append(legend,choices);el("fields").append(group);
@@ -121,7 +122,7 @@ function circle(target) {
       input.setAttribute("aria-label",input.value);
       const caption=document.createElement("span");
       caption.textContent=symbol(root)+(target?"m":"");
-      input.onchange=()=>{title.textContent=input.value;el("message").textContent="";};
+      input.onchange=()=>{title.textContent=caption.textContent;el("message").textContent="";};
       label.append(input,caption);slot.append(label);
     }
     wheel.append(slot);
