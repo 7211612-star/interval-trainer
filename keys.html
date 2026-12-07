@@ -102,8 +102,9 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 #minorGuide{color:#49328a;line-height:1.35}
 #minorGuide strong,#minorGuide small{display:block}
 #minorGuide small{color:#574c68}
+#parallelOption[hidden]{display:none}
 </style></head><body><main>
-<header class="app-header"><a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><strong>Виды минора</strong><div class="settings-options" id="minorKinds"></div><strong>Отображение</strong><div id="displayOptions"><label><input type="checkbox" id="showNotation" checked> Нотный стан</label><label><input type="checkbox" id="showKeyboard" checked> Клавиатура</label><label><input type="checkbox" id="showLabels" checked> Подписи нот</label></div><button type="button" id="autoSound">Автоозвучивание: вкл.</button></div></details><small class="header-meta" id="summary"></small></header>
+<header class="app-header"><a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><strong>Виды минора</strong><div class="settings-options" id="minorKinds"></div><label id="parallelOption" hidden><input type="checkbox" id="parallelKeys"> Добавить параллельные тональности</label><strong>Отображение</strong><div id="displayOptions"><label><input type="checkbox" id="showNotation" checked> Нотный стан</label><label><input type="checkbox" id="showKeyboard" checked> Клавиатура</label><label><input type="checkbox" id="showLabels" checked> Подписи нот</label></div><button type="button" id="autoSound">Автоозвучивание: вкл.</button></div></details><small class="header-meta" id="summary"></small></header>
 
 
 <section class="task"><div class="prompt"><small id="progress"></small><a id="restartKeys" href="?section=keys&amp;restart=1" hidden>Начать заново</a><div class="progress-track"><span id="progressFill"></span></div><h2 id="question"></h2><div id="staff"></div></div>
@@ -122,7 +123,7 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). В мелодическом миноре вверх повышаются VI и VII ступени, вниз звучит натуральный минор. В восходящем виде S и D мажорные. Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.41</small></main><script src="./piano-session.js?v=1"></script><script>
+<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.42</small></main><script src="./piano-session.js?v=1"></script><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -162,7 +163,7 @@ function settings(){
       group.append(b);
     });
   }
-  if(section==="keys")modes[2]="Родственные тональности";
+  if(section==="keys")modes[2]="Главные трезвучия";
   const allowed=[-1,...config.steps];options("modes",allowed.map(v=>modes[v+1]),allowed,mode,v=>mode=v);
   options("ranges",["До 2","До 4","До 7"],[2,4,7],limit,v=>limit=v);
   const kg=el("minorKinds");kg.replaceChildren();kindNames.forEach((name,k)=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("aria-pressed",String(kinds.includes(k)));b.onclick=()=>{if(kinds.includes(k)&&kinds.length===1)return;kinds=kinds.includes(k)?kinds.filter(x=>x!==k):[...kinds,k];localStorage.setItem("keysMinorKinds",JSON.stringify(kinds));deck=[];round=0;settings();begin()};kg.append(b)});
@@ -177,27 +178,44 @@ function shuffled(items) {
   }
   return copy;
 }
-const relationIds=[0,1,2,3,4,5];
-let relationOrder=[...relationIds],relationIndex=0;
+let chordIndex=0;
 const isRelation=()=>section==="keys"&&step===1;
-const modeValue=m=>m?"m · Минор":"M · Мажор";
-function relation(){
-  const natural=scale(count,minor);
-  const id=relationOrder[relationIndex];
-  const degrees=minor?[2,3,5,4,6,4]:[5,3,1,4,2,3];
-  const changesMode=[0,2,4,5].includes(id);
-  const targetMinor=changesMode?!minor:minor;
-  const root=natural[degrees[id]];
-  const labels=["Параллельная исходной тональности","Тональность субдоминанты натурального лада",
-    "Параллельная субдоминанте натурального лада","Тональность доминанты натурального лада",
-    "Параллельная доминанте натурального лада",minor?"Мажорная доминанта гармонического минора":"Минорная субдоминанта гармонического мажора"];
-  const route=[keyName(natural[0],minor)];
-  if(id===2||id===4)route.push(keyName(natural[id===2?3:4],minor));
-  route.push(keyName(root,targetMinor));
-  return {label:labels[id],root,minor:targetMinor,route:route.map(x=>x.split(" · ")[1]).join(" → ")};
+const chordCount=()=>el("parallelKeys").checked?6:3;
+if(section==="keys"){
+  el("parallelOption").hidden=false;
+  el("parallelKeys").checked=localStorage.getItem("keysParallelChords")==="on";
+  el("parallelKeys").onchange=()=>{
+    localStorage.setItem("keysParallelChords",el("parallelKeys").checked?"on":"off");
+    if(isRelation()&&chordIndex>=chordCount()){
+      if(mode===1){round++;begin();}else{step=2;render();}
+    }else if(isRelation())updateChordProgress();
+    saveProgress();
+  };
+}
+function updateChordProgress(){
+  const prefix=mode===1?"Круг "+(round+1):"Шаг 2 из 4";
+  el("progress").textContent=prefix+" · Трезвучие "+(chordIndex+1)+" из "+chordCount();
+  if(mode===1)el("progressFill").style.width=(chordIndex+1)/chordCount()*100+"%";
+  if(solved)el("next").textContent=mode===1&&chordIndex===chordCount()-1?"Следующая тональность →":"Дальше →";
+}
+// Preserve the diatonic spelling when deriving a relative key from a triad.
+function transposeSpelled(root,steps,semitones){
+  const letter=letters[(letters.indexOf(root[0])+steps+7)%7];
+  const delta=(pitchClass(root)+semitones-pitchClass(letter)+18)%12-6;
+  return letter+(delta<0?"b":"#").repeat(Math.abs(delta));
+}
+function chordTask(){
+  const i=chordIndex%3, base=triad([0,3,4][i]);
+  const baseMinor=(pitchClass(base[1])-pitchClass(base[0])+12)%12===3;
+  const fn=["Тоника","Субдоминанта","Доминанта"][i],symbol=["T","S","D"][i];
+  const label=(baseMinor?symbol.toLowerCase():symbol)+"₅₃";
+  if(chordIndex<3)return {prompt:"Построй трезвучие · "+fn,notes:base,feedback:label+" · "+keyName(base[0],baseMinor)};
+  const root=transposeSpelled(base[0],baseMinor?2:-2,baseMinor?3:-3);
+  const target=[root,transposeSpelled(root,2,baseMinor?4:3),transposeSpelled(root,4,7)];
+  return {prompt:"Построй тоническое трезвучие параллельной тональности к "+["тонике","субдоминанте","доминанте"][i],
+    notes:target,feedback:label+" · "+keyName(base[0],baseMinor)+" → "+keyName(root,!baseMinor)};
 }
 function answerKey(){
-  if(isRelation())return relation();
   const m=step===0?minor:!minor;
   return {root:scale(count,m)[0],minor:m};
 }
@@ -210,7 +228,7 @@ function makeDeck(limit){
 }
 function begin() {
   seriesMinorKind=null;
-  if(section==="keys"){relationOrder=round===0&&mode===1?[...relationIds]:shuffled(relationIds);relationIndex=0;}
+  chordIndex=0;
   if(!deck.length) deck=makeDeck(limit);
   // Prefer a new signature whenever the remaining cards allow it.
   let i=deck.findIndex(card=>card[0]!==count);
@@ -290,7 +308,7 @@ async function soundKey(note){
     el("soundStatus").textContent="";
   } catch {el("soundStatus").textContent="Не удалось загрузить звук клавиши. Попробуй ещё раз.";}
 }
-let activeSlot=null,zoom=44;el("collapsePiano").onclick=()=>{const p=el("piano");const closed=p.classList.toggle("collapsed-piano");el("collapsePiano").textContent=closed?"Клавиатура ▴":"Свернуть ▾";};function slots(){return [...el("fields").querySelectorAll(".note-selects select")]}function syncSlots(){for(const sel of slots()){const b=sel.parentElement.querySelector(".note-slot");if(b){b.textContent=sel.value?(isRelation()?symbol(sel.value):step<2?symbol(sel.value)+((step===0?minor:!minor)?"m":""):noteName(sel.value)):"—";b.classList.toggle("active",!solved&&sel===activeSlot);if(solved&&step<2)b.textContent="✓ "+keyName(sel.value,answerKey().minor)}}el("entryTools").hidden=false;const entering=!solved&&slots().length>0;for(const id of ["collapsePiano","eraseNote","clearNotes","spellNote"])el(id).hidden=!entering;const panel=el("piano"),form=el("form");if(slots().length&&!solved){if(panel.parentElement!==form)form.insertBefore(panel,el("submit"));panel.classList.add("inline-piano");document.body.classList.add("piano-docked");panel.hidden=false;}else{if(panel.previousElementSibling!==el("pianoHome"))el("pianoHome").after(panel);panel.classList.remove("inline-piano","collapsed-piano");document.body.classList.remove("piano-docked");el("collapsePiano").textContent="Свернуть ▾";}}function enterNote(n,pitch){if(solved||!slots().length)return;const list=slots();if(!activeSlot||!list.includes(activeSlot))activeSlot=list.find(x=>!x.value);if(!activeSlot)return;activeSlot.parentElement.querySelector(".note-slot").classList.remove("correct","incorrect");activeSlot.value=n;if(step===2)activeSlot.dataset.pitch=String(pitch);const i=list.indexOf(activeSlot);activeSlot=list.slice(i+1).find(x=>!x.value)||list[i+1]||null;syncSlots();saveProgress();}el("eraseNote").onclick=()=>{const list=slots();const last=list.slice().reverse().find(x=>x.value);if(last){last.parentElement.querySelector(".note-slot").classList.remove("correct","incorrect");last.value="";delete last.dataset.pitch;activeSlot=last;}syncSlots();saveProgress()};el("clearNotes").onclick=()=>{slots().forEach(x=>{x.value="";delete x.dataset.pitch;x.parentElement.querySelector(".note-slot").classList.remove("correct","incorrect")});activeSlot=slots()[0];syncSlots();saveProgress()};el("spellNote").onclick=()=>{const list=slots(),sel=activeSlot?.value?activeSlot:list.slice(0,activeSlot?list.indexOf(activeSlot):list.length).reverse().find(x=>x.value);if(!sel)return;const variants=[...sel.options].map(x=>x.value).filter(x=>x&&pitchClass(x)===pitchClass(sel.value));sel.value=variants[(variants.indexOf(sel.value)+1)%variants.length];syncSlots();saveProgress()};for(const [id,d] of [["zoomOut",-5],["zoomIn",5]])el(id).onclick=()=>{el("zoomAuto").dataset.enabled="false";zoom=Math.max(24,Math.min(70,zoom+d));el("keyboard").style.setProperty("--white-width",zoom+"px")};function scaleRegisterOffset(){const pitch=slots()[0]?.dataset.pitch;return section==="keys"&&step===2&&solved&&pitch!==undefined&&Number(pitch)>=-12&&Number(pitch)+12<=24?Number(pitch)-pitchClass(notes[0]):0;}function fitScale(){if(!notes?.length)return;const kb=el("keyboard"),sc=kb.parentElement;if(!sc.clientWidth)return;const root=pitchClass(notes[0])+scaleRegisterOffset();const a=kb.querySelector('[data-note="'+root+'"]'),b=kb.querySelector('[data-note="'+(root+12)+'"]');if(!a||!b)return;const bounds=()=>{const r=kb.getBoundingClientRect(),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return [x.left-r.left,y.right-r.left]};const [l,r]=bounds();if(r<=l)return;zoom=Math.max(24,Math.min(70,Math.floor(zoom*(sc.clientWidth-4)/(r-l))));kb.style.setProperty("--white-width",zoom+"px");const [left]=bounds();sc.scrollLeft=Math.max(0,left-2);}el("zoomAuto").onclick=()=>{el("zoomAuto").dataset.enabled="true";fitScale()};function initKeyboard(){
+let activeSlot=null,zoom=44;el("collapsePiano").onclick=()=>{const p=el("piano");const closed=p.classList.toggle("collapsed-piano");el("collapsePiano").textContent=closed?"Клавиатура ▴":"Свернуть ▾";};function slots(){return [...el("fields").querySelectorAll(".note-selects select")]}function syncSlots(){for(const sel of slots()){const b=sel.parentElement.querySelector(".note-slot");if(b){b.textContent=sel.value?(isRelation()?noteName(sel.value):step<2?symbol(sel.value)+((step===0?minor:!minor)?"m":""):noteName(sel.value)):"—";b.classList.toggle("active",!solved&&sel===activeSlot);if(solved&&step<2&&!isRelation())b.textContent="✓ "+keyName(sel.value,answerKey().minor)}}el("entryTools").hidden=false;const entering=!solved&&slots().length>0;for(const id of ["collapsePiano","eraseNote","clearNotes","spellNote"])el(id).hidden=!entering;const panel=el("piano"),form=el("form");if(slots().length&&!solved){if(panel.parentElement!==form)form.insertBefore(panel,el("submit"));panel.classList.add("inline-piano");document.body.classList.add("piano-docked");panel.hidden=false;}else{if(panel.previousElementSibling!==el("pianoHome"))el("pianoHome").after(panel);panel.classList.remove("inline-piano","collapsed-piano");document.body.classList.remove("piano-docked");el("collapsePiano").textContent="Свернуть ▾";}}function enterNote(n,pitch){if(solved||!slots().length)return;const list=slots();if(!activeSlot||!list.includes(activeSlot))activeSlot=list.find(x=>!x.value);if(!activeSlot)return;activeSlot.parentElement.querySelector(".note-slot").classList.remove("correct","incorrect");activeSlot.value=n;if(step===2)activeSlot.dataset.pitch=String(pitch);const i=list.indexOf(activeSlot);activeSlot=list.slice(i+1).find(x=>!x.value)||list[i+1]||null;syncSlots();saveProgress();}el("eraseNote").onclick=()=>{const list=slots();const last=list.slice().reverse().find(x=>x.value);if(last){last.parentElement.querySelector(".note-slot").classList.remove("correct","incorrect");last.value="";delete last.dataset.pitch;activeSlot=last;}syncSlots();saveProgress()};el("clearNotes").onclick=()=>{slots().forEach(x=>{x.value="";delete x.dataset.pitch;x.parentElement.querySelector(".note-slot").classList.remove("correct","incorrect")});activeSlot=slots()[0];syncSlots();saveProgress()};el("spellNote").onclick=()=>{const list=slots(),sel=activeSlot?.value?activeSlot:list.slice(0,activeSlot?list.indexOf(activeSlot):list.length).reverse().find(x=>x.value);if(!sel)return;const variants=[...sel.options].map(x=>x.value).filter(x=>x&&pitchClass(x)===pitchClass(sel.value));sel.value=variants[(variants.indexOf(sel.value)+1)%variants.length];syncSlots();saveProgress()};for(const [id,d] of [["zoomOut",-5],["zoomIn",5]])el(id).onclick=()=>{el("zoomAuto").dataset.enabled="false";zoom=Math.max(24,Math.min(70,zoom+d));el("keyboard").style.setProperty("--white-width",zoom+"px")};function scaleRegisterOffset(){const pitch=slots()[0]?.dataset.pitch;return section==="keys"&&step===2&&solved&&pitch!==undefined&&Number(pitch)>=-12&&Number(pitch)+12<=24?Number(pitch)-pitchClass(notes[0]):0;}function fitScale(){if(!notes?.length)return;const kb=el("keyboard"),sc=kb.parentElement;if(!sc.clientWidth)return;const root=pitchClass(notes[0])+scaleRegisterOffset();const a=kb.querySelector('[data-note="'+root+'"]'),b=kb.querySelector('[data-note="'+(root+12)+'"]');if(!a||!b)return;const bounds=()=>{const r=kb.getBoundingClientRect(),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return [x.left-r.left,y.right-r.left]};const [l,r]=bounds();if(r<=l)return;zoom=Math.max(24,Math.min(70,Math.floor(zoom*(sc.clientWidth-4)/(r-l))));kb.style.setProperty("--white-width",zoom+"px");const [left]=bounds();sc.scrollLeft=Math.max(0,left-2);}el("zoomAuto").onclick=()=>{el("zoomAuto").dataset.enabled="true";fitScale()};function initKeyboard(){
   const keyboard=el("keyboard"), offsets=[0,2,4,5,7,9,11];
   for(let i=0;i<22;i++){
     const degree=i%7, octave=4+Math.floor(i/7)-(section==="keys"?1:0), note=offsets[degree]+12*(octave-4);
@@ -325,7 +343,7 @@ function drawKeys(group,absolute=null){
 function showPiano(){
   const bar=el("voicings");
   bar.replaceChildren();el("piano").hidden=false;
-  if(step<2){drawKeys([answerKey().root]);return;}
+  if(isRelation()){drawKeys(chordTask().notes);return;}if(step<2){drawKeys([answerKey().root]);return;}
   if(step===2||step===3){drawKeys(notes,section==="keys"&&step===2?pitchesFor(notes).map(v=>v+scaleRegisterOffset()):null);return;} if(step===5){drawKeys([4,6,1,3].map(d=>dominantNotes()[d]));return;} if(step===6||step===7||step===8||step===9||step===10)return; const names=["Тоника","Субдоминанта","Доминанта"];
   [0,3,4].forEach((d,i)=>{
     const button=document.createElement("button");
@@ -402,7 +420,7 @@ function displaySettings(){el("notation").hidden=!el("showNotation").checked;doc
 for(const id of ["showNotation","showKeyboard","showLabels"]){const c=el(id);c.checked=localStorage.getItem("keys-"+id)!=="off";c.onchange=()=>{localStorage.setItem("keys-"+id,c.checked?"on":"off");displaySettings()};}
 let seriesMinorKind=null;
 function useMinorKind(k){harmonic=k===1;melodic=k===2;notes=currentScale();}
-let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress(){try{localStorage.setItem(progressKey,JSON.stringify({round,step,count,minor,harmonic,melodic,deck,mode,limit,questionDegree,seriesMinorKind,relationOrder:section==="keys"?relationOrder:undefined,relationIndex:section==="keys"?relationIndex:undefined,solved,values:[...el("fields").querySelectorAll("input:checked,select")].map(x=>({name:x.name,value:x.value,pitch:step===2&&x.value?x.dataset.pitch:undefined}))}));}catch{}}function seriesSteps(){return config.steps.filter(v=>v!==9||minor);}function render() {
+let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress(){try{localStorage.setItem(progressKey,JSON.stringify({round,step,count,minor,harmonic,melodic,deck,mode,limit,questionDegree,seriesMinorKind,chordIndex:section==="keys"?chordIndex:undefined,solved,values:[...el("fields").querySelectorAll("input:checked,select")].map(x=>({name:x.name,value:x.value,pitch:step===2&&x.value?x.dataset.pitch:undefined}))}));}catch{}}function seriesSteps(){return config.steps.filter(v=>v!==9||minor);}function render() {
   generation++;solved=false;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));
   el("voicings").replaceChildren();el("questionAudio").replaceChildren();el("questionAudio").hidden=true;
   drawKeys([]);
@@ -413,15 +431,11 @@ let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress
   updateKeyGuides();
   const key=keyName(notes[0],minor);
   if(isRelation()){
-    const target=relation();
-    el("question").textContent=key+" — "+target.label.toLowerCase()+"?";
-    if(mode===1){
-      el("progress").textContent="Круг "+(round+1)+" · Вопрос "+(relationIndex+1)+" из 6";
-      el("progressFill").style.width=(relationIndex+1)/6*100+"%";
-    }
-    noteFields("Сыграй тонику ответа",[target.root]);
-    field("Выбери лад",modeValue(target.minor),[modeValue(false),modeValue(true)]);
-    questionPlay("Трезвучие исходной тональности",()=>playGroups([triad(0)],false,false));
+    const task=chordTask();
+    const form=minor?(melodic?" · мелодический минор вверх":formLabel()):"";
+    el("question").textContent=task.prompt+" · "+key+form;
+    updateChordProgress();
+    noteFields("Сыграй три ноты от основного тона",task.notes);
   }else if(step<2) {
     const target=step===0 ? minor : !minor;
     el("question").textContent=step===0 ? "Определи "+(minor?"минорную":"мажорную")+" тональность" : "Какая тональность параллельна "+key.split(" · ")[1]+"?";
@@ -469,18 +483,18 @@ el("form").onsubmit=e=>{
         activeSlot=missing||inputs.find(s=>s.parentElement.querySelector(".incorrect"))||inputs[0];
         syncSlots();
         el("message").textContent=!el("showKeyboard").checked?"Открой ⚙ и включи «Клавиатура», чтобы ввести ноту.":missing?"Нажми нужную клавишу на пианино, затем «Проверить».":"Исправь отмеченную ноту на пианино и нажми «Проверить».";
-      }else el("message").textContent=isRelation()?"Проверь лад родственной тональности.":"Выбери ступень и нажми «Проверить».";
+      }else el("message").textContent="Выбери ступень и нажми «Проверить».";
     }
     wrong.group.querySelector("input:checked, input, select")?.focus();return;
   }
   answers.forEach(a=>a.group.disabled=true);
   solved=true;syncSlots();showPiano();
-  referenceButtons();if(step===10){const p=pitchesFor(notes),d=targetDegree,end=({1:0,3:2,5:4,6:7})[d];const ns=end===undefined?[notes[d]]:[notes[d],notes[end%7]];const pitches=end===undefined?[p[d]]:[p[d],end===7?p[0]+12:p[end]];drawKeys(ns,pitches);renderNotation([ns],true,false,[pitches]);const play=()=>playAbsolute(pitches,true,ns);action(end===undefined?"Ступень":"Разрешение",play);if(autoSound&&!restoring)play();}if(step===9){drawKeys(notes);}const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]],[pitchesFor(notes)[targetDegree]]);action("Ответ",()=>playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]));}else if(step===8){drawKeys(resolution,resolutionPitches());renderNotation([resolution],true,false,[resolutionPitches()]);action("Разрешение",()=>playResolution());}if(autoSound&&!restoring){if(step===2||step===9)playScale();else if(step===3)playGroups([[notes[questionDegree%7]]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]);else if(step===8)playResolution();else if(step<2)playGroups([[answerKey().root]]);}
-  el("message").textContent="";if(step<2){const target=answerKey();const b=el("fields").querySelector(".note-slot");b.textContent="✓ "+keyName(target.root,target.minor);if(isRelation())el("message").textContent=target.route;}
+  referenceButtons();if(step===10){const p=pitchesFor(notes),d=targetDegree,end=({1:0,3:2,5:4,6:7})[d];const ns=end===undefined?[notes[d]]:[notes[d],notes[end%7]];const pitches=end===undefined?[p[d]]:[p[d],end===7?p[0]+12:p[end]];drawKeys(ns,pitches);renderNotation([ns],true,false,[pitches]);const play=()=>playAbsolute(pitches,true,ns);action(end===undefined?"Ступень":"Разрешение",play);if(autoSound&&!restoring)play();}if(step===9){drawKeys(notes);}const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]],[pitchesFor(notes)[targetDegree]]);action("Ответ",()=>playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]));}else if(step===8){drawKeys(resolution,resolutionPitches());renderNotation([resolution],true,false,[resolutionPitches()]);action("Разрешение",()=>playResolution());}if(autoSound&&!restoring){if(step===2||step===9)playScale();else if(step===3)playGroups([[notes[questionDegree%7]]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]);else if(step===8)playResolution();else if(isRelation())playGroups([chordTask().notes]);else if(step<2)playGroups([[answerKey().root]]);}
+  el("message").textContent="";if(isRelation()){const task=chordTask();el("message").textContent=task.feedback+" · "+task.notes.map(noteName).join("–");audioButtons([task.notes]);}else if(step<2){const target=answerKey();const b=el("fields").querySelector(".note-slot");b.textContent="✓ "+keyName(target.root,target.minor);}
   el("submit").hidden=true;el("next").hidden=false;
-  el("next").textContent=(mode>=0||step===seriesSteps().at(-1))?"Следующее задание →":"Дальше →";if(isRelation()&&mode===1)el("next").textContent=relationIndex<5?"Дальше →":"Следующая тональность →";el("next").focus();saveProgress();
+  el("next").textContent=(mode>=0||step===seriesSteps().at(-1))?"Следующее задание →":"Дальше →";if(isRelation())updateChordProgress();el("next").focus();saveProgress();
 };
-el("next").onclick=()=>{if(isRelation()&&mode===1&&relationIndex<5){relationIndex++;render();}else if(mode>=0||step===seriesSteps().at(-1)){round++;begin();}else{if(step===9&&seriesMinorKind!==null){useMinorKind(seriesMinorKind);seriesMinorKind=null;}step=seriesSteps()[seriesSteps().indexOf(step)+1];if(step===9){seriesMinorKind=kind();useMinorKind(kinds[Math.floor(Math.random()*kinds.length)]);}render();} el("fields").querySelector("input,select")?.focus();};
+el("next").onclick=()=>{if(isRelation()&&chordIndex+1<chordCount()){chordIndex++;render();}else if(mode>=0||step===seriesSteps().at(-1)){round++;begin();}else{if(step===9&&seriesMinorKind!==null){useMinorKind(seriesMinorKind);seriesMinorKind=null;}step=seriesSteps()[seriesSteps().indexOf(step)+1];if(step===9){seriesMinorKind=kind();useMinorKind(kinds[Math.floor(Math.random()*kinds.length)]);}render();} el("fields").querySelector("input,select")?.focus();};
 el("form").addEventListener("change",saveProgress);el("fields").addEventListener("click",()=>setTimeout(saveProgress,0));let saved;try{saved=JSON.parse(localStorage.getItem(progressKey))}catch{}
 if(section==="keys"&&new URLSearchParams(location.search).get("restart")==="1"){
   // Start a fresh deck while retaining the selected exercise and key range.
@@ -492,17 +506,13 @@ if(section==="keys"&&new URLSearchParams(location.search).get("restart")==="1"){
   history.replaceState(null,"",url);
 }
 if(saved&&Number.isInteger(saved.count)&&Math.abs(saved.count)<=7&&Number.isInteger(saved.step)&&config.steps.includes(saved.step)&&(saved.mode===-1||config.steps.includes(saved.mode))&&(saved.step!==9||saved.minor)){({round,step,count,minor,harmonic,melodic,deck,mode,limit}=saved);melodic=!!melodic;deck=(deck||[]).filter(c=>!c[1]||kinds.includes(c[3]?2:c[2]?1:0));notes=currentScale();restoreDegree=saved.questionDegree;seriesMinorKind=saved.seriesMinorKind??null;restoring=true;
-if(section==="keys"&&Array.isArray(saved.relationOrder)&&saved.relationOrder.length===6&&relationIds.every(id=>saved.relationOrder.includes(id))){
-  relationOrder=saved.relationOrder;relationIndex=relationIds.includes(saved.relationIndex)?saved.relationIndex:0;
+if(isRelation()){
+  if(Number.isInteger(saved.chordIndex)&&saved.chordIndex>=0&&saved.chordIndex<chordCount())chordIndex=saved.chordIndex;
+  else{saved.values=[];saved.solved=false;}
 }
 }settings();initKeyboard();displaySettings();if(restoring){render();const selects=[...el("fields").querySelectorAll("select")];let i=0;for(const v of saved.values||[]){if(v.name){const input=[...el("fields").querySelectorAll("input")].find(x=>x.name===v.name&&x.value===v.value);if(input)input.checked=true;}else if(selects[i]){const select=selects[i++];select.value=v.value;if(step===2&&v.value&&v.pitch!=null)select.dataset.pitch=v.pitch;}}if(step===2&&saved.solved&&slots().every(s=>s.dataset.pitch===undefined)){
   // Completed rounds from v1.34 only stored spellings.
   const pitches=scaleAnswerPitches();slots().forEach((s,i)=>s.dataset.pitch=pitches[i]);
 }if(step===2&&!saved.solved&&slots().some(s=>s.value&&s.dataset.pitch===undefined))el("message").textContent="Чтобы проверить октавы, сыграй сохранённые ноты ещё раз.";
-if(isRelation()&&saved.solved&&!saved.relationOrder){
-  // Older rounds already awarded the relative key and supplied its mode automatically.
-  const input=[...el("fields").querySelectorAll("input")].find(x=>x.value===modeValue(!minor));
-  if(input)input.checked=true;
-}
 if(saved.solved)el("form").onsubmit({preventDefault(){}});restoring=false;syncSlots();saveProgress();}else begin();
 </script></body></html>
