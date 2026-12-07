@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="plum" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#8056cb"/><stop offset="1" stop-color="#452976"/>
+    </linearGradient>
+    <clipPath id="keys"><rect x="10" y="13" width="44" height="39" rx="5"/></clipPath>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#plum)"/>
+  <g clip-path="url(#keys)">
+    <rect x="10" y="13" width="44" height="39" fill="#fff8eb"/>
+    <path d="M25 14v38m14-38v38" stroke="#674992" stroke-width="2"/>
+    <path d="M21 13h8v20q0 2-2 2h-4q-2 0-2-2zm14 0h8v20q0 2-2 2h-4q-2 0-2-2z" fill="#302043"/>
+    <path d="M40 43h14v9H40z" fill="#eeb578"/>
+  </g>
+</svg>

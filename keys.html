@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="./favicon.png" sizes="64x64" type="image/png"><link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тональности · Музыкальные тренажёры</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5fb;color:#252034;font:16px/1.55 "Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:28px 16px 60px}a{color:#56349a}h1{font-size:clamp(32px,6vw,48px);margin:24px 0 4px;line-height:1.1}h2{font-size:22px;margin:8px 0 16px}section,details{background:white;border:1px solid #e0dbea;border-radius:16px;padding:clamp(16px,4vw,28px);margin:16px 0}svg{display:block;max-width:100%;height:90px;margin:10px 0}button,select{font:inherit;padding:10px;border:1px solid #bcb3cb;border-radius:8px;background:white;color:inherit}button{cursor:pointer;background:#603aa7;color:white}select{max-width:100%}label{display:block;margin:12px 0}label select{display:block;margin-top:4px;width:100%}summary{cursor:pointer;font-weight:650}:focus-visible{outline:3px solid #7950c2;outline-offset:3px}output{display:block;margin:10px 0;color:#533086}small{color:#574c68}
@@ -96,11 +96,14 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
  main>details:not(.compact-settings){padding:14px 18px}
  .app-header .settings-body{left:auto;width:min(600px,100%);right:0}
 }
+#restartKeys{grid-area:progress;align-self:center;justify-self:end;position:relative;font-size:12px;font-weight:600;line-height:1.4;color:#654499;text-decoration:underline;text-underline-offset:3px}
+#restartKeys::after{content:"";position:absolute;inset:-5px 0}
+.prompt:has(#restartKeys:not([hidden])) #progress{padding-inline-end:7.5rem}
 </style></head><body><main>
 <header class="app-header"><a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><strong>Виды минора</strong><div class="settings-options" id="minorKinds"></div><strong>Отображение</strong><div id="displayOptions"><label><input type="checkbox" id="showNotation" checked> Нотный стан</label><label><input type="checkbox" id="showKeyboard" checked> Клавиатура</label><label><input type="checkbox" id="showLabels" checked> Подписи нот</label></div><button type="button" id="autoSound">Автоозвучивание: вкл.</button></div></details><small class="header-meta" id="summary"></small></header>
 
 
-<section class="task"><div class="prompt"><small id="progress"></small><div class="progress-track"><span id="progressFill"></span></div><h2 id="question"></h2><div id="staff"></div></div>
+<section class="task"><div class="prompt"><small id="progress"></small><a id="restartKeys" href="?section=keys&amp;restart=1" hidden>Начать заново</a><div class="progress-track"><span id="progressFill"></span></div><h2 id="question"></h2><div id="staff"></div></div>
 <form id="form"><div id="questionAudio" hidden></div><div id="fields"></div><button id="submit">Проверить</button></form>
 <output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
 <span id="pianoHome" hidden></span><section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-tools" id="entryTools" hidden><button type="button" id="collapsePiano">Свернуть ▾</button><button type="button" id="eraseNote">⌫ Удалить</button><button type="button" id="clearNotes">Очистить</button><button type="button" id="spellNote">Другое написание</button></div><div id="notation" aria-label="Нотная запись"></div><div class="keyboard-zoom"><span>Масштаб клавиатуры</span><span class="zoom-pair"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button><button type="button" id="zoomAuto">Авто</button></span></div><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><button type="button" id="resetSound" style="font-size:11px;padding:4px 8px;margin-top:4px">↻ Звук</button><output id="soundStatus" aria-live="polite"></output></section>
@@ -109,7 +112,7 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). В мелодическом миноре вверх повышаются VI и VII ступени, вниз звучит натуральный минор. В восходящем виде S и D мажорные. Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.35</small></main><script>
+<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.36</small></main><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -136,6 +139,7 @@ function signature(count) {
 }
 const kindNames=["Натуральный","Гармонический","Мелодический"];let kinds;try{kinds=JSON.parse(localStorage.getItem("keysMinorKinds"))}catch{}if(!Array.isArray(kinds)||!kinds.some(k=>[0,1,2].includes(k)))kinds=[0,1,2];kinds=kinds.filter(k=>[0,1,2].includes(k));let melodic=false;function kind(){return melodic?2:harmonic?1:0}function formLabel(){return minor?" · "+kindNames[kind()].toLowerCase()+" минор":""}function currentScale(){const n=scale(count,minor);if(minor&&(harmonic||melodic))n[6]=raised(n[6]);if(minor&&melodic)n[5]=raised(n[5]);return n;}let round=0, step=0, count, minor, harmonic, notes, answers=[];
 const sectionConfig={keys:{title:"Тональности и гаммы",steps:[0,1,2,3]},ear:{title:"Ладовый слух",steps:[10,7,8,9]},harmony:{title:"Аккорды и гармония",steps:[4,6,5]},all:{title:"Комплексная тренировка",steps:[0,1,2,3,10,7,8,9,4,6,5]}};const requestedSection=new URLSearchParams(location.search).get("section");const section=Object.hasOwn(sectionConfig,requestedSection)?requestedSection:"keys";const config=sectionConfig[section];const progressKey="keysProgressV2-"+section;document.querySelector("h1").textContent=config.title;document.title=config.title+" · Музыкальные тренажёры";let deck=[],mode=-1,limit=2,autoSound=localStorage.getItem("keysAutoSound")!=="off",generation=0,solved=false;
+el("restartKeys").hidden=section!=="keys";
 const autoButton=el("autoSound");function autoLabel(){autoButton.textContent="Автоозвучивание: "+(autoSound?"вкл.":"выкл.");}autoButton.onclick=()=>{autoSound=!autoSound;localStorage.setItem("keysAutoSound",autoSound?"on":"off");autoLabel()};autoLabel();
 function settings(){
   const modes=["Вся серия","По знакам","Параллельные","Гамма","Ступени","Трезвучия","Септаккорд","На слух","Ступень на слух","Разрешение","Вид минора на слух","Устойчивость ступеней"];
@@ -392,6 +396,15 @@ el("form").onsubmit=e=>{
   const registerErrors=step===2?scaleRegisterErrors():new Set();let wrong=null,wrongOctave=false;for(const a of answers){const value=a.read?a.read():a.group.querySelector("input:checked")?.value;const ok=value===a.expected;if(!ok&&!wrong)wrong=a;const expected=a.expected.split(",");a.group.querySelectorAll(".note-slot").forEach((b,i)=>{const sel=b.parentElement.querySelector("select"),v=sel.value,registerOK=!registerErrors.has(sel);if(!registerOK){wrong??=a;if(v===expected[i])wrongOctave=true;}b.classList.toggle("correct",!!v&&v===expected[i]&&registerOK);b.classList.toggle("incorrect",!!v&&(v!==expected[i]||!registerOK));});a.group.querySelectorAll(".choices span").forEach(b=>{const selected=b.previousElementSibling?.checked;b.classList.toggle("correct",!!selected&&ok);b.classList.toggle("incorrect",!!selected&&!ok);});}
   if(wrong) {
     el("message").textContent=wrongOctave?"Проверь октаву отмеченных нот. Восходящая гамма заканчивается на тонике октавой выше начальной.":"";
+    if(section==="keys"&&!wrongOctave){
+      const inputs=[...wrong.group.querySelectorAll("select")];
+      if(inputs.length){
+        const missing=inputs.find(s=>!s.value);
+        activeSlot=missing||inputs.find(s=>s.parentElement.querySelector(".incorrect"))||inputs[0];
+        syncSlots();
+        el("message").textContent=!el("showKeyboard").checked?"Открой ⚙ и включи «Клавиатура», чтобы ввести ноту.":missing?"Нажми нужную клавишу на пианино, затем «Проверить».":"Исправь отмеченную ноту на пианино и нажми «Проверить».";
+      }else el("message").textContent="Выбери ступень и нажми «Проверить».";
+    }
     wrong.group.querySelector("input:checked, input, select")?.focus();return;
   }
   answers.forEach(a=>a.group.disabled=true);
@@ -402,7 +415,17 @@ el("form").onsubmit=e=>{
   el("next").textContent=(mode>=0||step===seriesSteps().at(-1))?"Следующее задание →":"Дальше →";el("next").focus();saveProgress();
 };
 el("next").onclick=()=>{if(mode>=0||step===seriesSteps().at(-1)){round++;begin();}else{if(step===9&&seriesMinorKind!==null){useMinorKind(seriesMinorKind);seriesMinorKind=null;}step=seriesSteps()[seriesSteps().indexOf(step)+1];if(step===9){seriesMinorKind=kind();useMinorKind(kinds[Math.floor(Math.random()*kinds.length)]);}render();} el("fields").querySelector("input,select")?.focus();};
-el("form").addEventListener("change",saveProgress);el("fields").addEventListener("click",()=>setTimeout(saveProgress,0));let saved;try{saved=JSON.parse(localStorage.getItem(progressKey))}catch{}if(saved&&Number.isInteger(saved.count)&&Math.abs(saved.count)<=7&&Number.isInteger(saved.step)&&config.steps.includes(saved.step)&&(saved.mode===-1||config.steps.includes(saved.mode))&&(saved.step!==9||saved.minor)){({round,step,count,minor,harmonic,melodic,deck,mode,limit}=saved);melodic=!!melodic;deck=(deck||[]).filter(c=>!c[1]||kinds.includes(c[3]?2:c[2]?1:0));notes=currentScale();restoreDegree=saved.questionDegree;seriesMinorKind=saved.seriesMinorKind??null;restoring=true;}settings();initKeyboard();displaySettings();if(restoring){render();const selects=[...el("fields").querySelectorAll("select")];let i=0;for(const v of saved.values||[]){if(v.name){const input=[...el("fields").querySelectorAll("input")].find(x=>x.name===v.name&&x.value===v.value);if(input)input.checked=true;}else if(selects[i]){const select=selects[i++];select.value=v.value;if(step===2&&v.value&&v.pitch!=null)select.dataset.pitch=v.pitch;}}if(step===2&&saved.solved&&slots().every(s=>s.dataset.pitch===undefined)){
+el("form").addEventListener("change",saveProgress);el("fields").addEventListener("click",()=>setTimeout(saveProgress,0));let saved;try{saved=JSON.parse(localStorage.getItem(progressKey))}catch{}
+if(section==="keys"&&new URLSearchParams(location.search).get("restart")==="1"){
+  // Start a fresh deck while retaining the selected exercise and key range.
+  mode=config.steps.includes(saved?.mode)?saved.mode:-1;
+  limit=[2,4,7].includes(saved?.limit)?saved.limit:2;
+  saved=null;
+  const url=new URL(location.href);
+  url.searchParams.delete("restart");
+  history.replaceState(null,"",url);
+}
+if(saved&&Number.isInteger(saved.count)&&Math.abs(saved.count)<=7&&Number.isInteger(saved.step)&&config.steps.includes(saved.step)&&(saved.mode===-1||config.steps.includes(saved.mode))&&(saved.step!==9||saved.minor)){({round,step,count,minor,harmonic,melodic,deck,mode,limit}=saved);melodic=!!melodic;deck=(deck||[]).filter(c=>!c[1]||kinds.includes(c[3]?2:c[2]?1:0));notes=currentScale();restoreDegree=saved.questionDegree;seriesMinorKind=saved.seriesMinorKind??null;restoring=true;}settings();initKeyboard();displaySettings();if(restoring){render();const selects=[...el("fields").querySelectorAll("select")];let i=0;for(const v of saved.values||[]){if(v.name){const input=[...el("fields").querySelectorAll("input")].find(x=>x.name===v.name&&x.value===v.value);if(input)input.checked=true;}else if(selects[i]){const select=selects[i++];select.value=v.value;if(step===2&&v.value&&v.pitch!=null)select.dataset.pitch=v.pitch;}}if(step===2&&saved.solved&&slots().every(s=>s.dataset.pitch===undefined)){
   // Completed rounds from v1.34 only stored spellings.
   const pitches=scaleAnswerPitches();slots().forEach((s,i)=>s.dataset.pitch=pitches[i]);
 }if(step===2&&!saved.solved&&slots().some(s=>s.value&&s.dataset.pitch===undefined))el("message").textContent="Чтобы проверить октавы, сыграй сохранённые ноты ещё раз.";
