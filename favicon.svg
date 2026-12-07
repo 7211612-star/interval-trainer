@@ -1,15 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="plum" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#8056cb"/><stop offset="1" stop-color="#452976"/>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#c5c3ba"/><stop offset=".18" stop-color="#f8f6ef"/>
+      <stop offset=".88" stop-color="#fffdf7"/><stop offset="1" stop-color="#c8c5bb"/>
     </linearGradient>
-    <clipPath id="keys"><rect x="10" y="13" width="44" height="39" rx="5"/></clipPath>
+    <linearGradient id="ebony" x2="1" y2="0">
+      <stop stop-color="#414142"/><stop offset=".35" stop-color="#242425"/><stop offset="1" stop-color="#101011"/>
+    </linearGradient>
+    <path id="sharp" d="M-3.1 8h6.2v28l-.8 2h-4.6l-.8-2z"/>
   </defs>
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#plum)"/>
-  <g clip-path="url(#keys)">
-    <rect x="10" y="13" width="44" height="39" fill="#fff8eb"/>
-    <path d="M25 14v38m14-38v38" stroke="#674992" stroke-width="2"/>
-    <path d="M21 13h8v20q0 2-2 2h-4q-2 0-2-2zm14 0h8v20q0 2-2 2h-4q-2 0-2-2z" fill="#302043"/>
-    <path d="M40 43h14v9H40z" fill="#eeb578"/>
+  <rect width="64" height="64" rx="3" fill="#222223"/>
+  <rect x="1" y="8" width="62" height="51" rx="1" fill="url(#ivory)"/>
+  <path d="M10 8v51m9-51v51m9-51v51m9-51v51m9-51v51m9-51v51" stroke="#514e49" stroke-width="1.25"/>
+  <g fill="url(#ebony)">
+    <use href="#sharp" x="9"/><use href="#sharp" x="20"/>
+    <use href="#sharp" x="36"/><use href="#sharp" x="46"/><use href="#sharp" x="56"/>
   </g>
+  <path d="M1 6.5h62" stroke="#565554"/>
 </svg>
