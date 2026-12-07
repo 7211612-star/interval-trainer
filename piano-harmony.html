@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гармония за фортепиано</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2fb;color:#29223b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px max(24px,env(safe-area-inset-bottom))}
+a{color:#643cb5}h1{font-size:clamp(24px,5vw,36px);margin:12px 0}h2{font-size:21px;margin:0 0 8px}p{margin:8px 0 14px}
+section,details{background:white;border:1px solid #ded7ea;border-radius:16px;padding:clamp(14px,3vw,24px);margin-top:14px}
+button,select{font:inherit;color:#473277;background:#f5f1fc;border:1px solid #cabfdd;border-radius:10px;padding:9px 13px;min-height:44px;touch-action:manipulation;cursor:pointer}
+button[aria-pressed=true],.primary{background:#6940bc;color:white}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+fieldset{border:0;padding:0;margin:16px 0}label{display:inline-flex;gap:6px;align-items:center;margin:3px 14px 3px 0}
+label:has(input){min-height:44px}legend{font-weight:650}summary{cursor:pointer}small{display:block;text-align:center;margin:18px;color:#625b72}
+#message{font-weight:650}#staff svg{display:block;width:100%;max-height:270px}.status{font-size:14px;color:#514766;min-height:1.5em}
+</style></head>
+<body><main>
+<a href="./index.html">‹ В меню</a><h1>Гармония за фортепиано</h1>
+<nav class="row" aria-label="Уроки"><button id="melody">Мелодия и гармония</button><button id="bass">Бас и основной тон</button></nav>
+<section><h2 id="title"></h2><p id="prompt"></p><div class="row" id="listen"></div>
+<div id="audioStatus" class="status" role="status"></div>
+<form id="form"><div id="fields"></div><button class="primary" id="check">Проверить</button></form>
+<p id="message" aria-live="polite"></p></section>
+<section id="result" hidden><h2>Разбор за инструментом</h2><p id="explain"></p><div id="variants" class="row"></div>
+<div id="staff"></div><div class="row" id="parts"></div><p id="practice"></p><button class="primary" id="next">Следующий пример →</button></section>
+<details><summary>Теория к урокам</summary><p>Ступень определяется тональностью. Аккордовый звук входит в аккорд, звучащий в данный момент. Вспомогательный звук отходит на соседнюю ступень и возвращается к исходной ноте.</p>
+<p>Бас — самый низкий звучащий голос. Основной тон даёт трезвучию название и сохраняется при обращении. Когда в басу терция трезвучия, это первое обращение, или секстаккорд.</p>
+<a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев · Элементарная теория музыки, раздел об обращениях трезвучия</a><br>
+<a href="https://elliotthauser.com/openmusictheory/embellishingTones.html">Open Music Theory · Неаккордовые звуки</a></details>
+<small>Гармония за фортепиано · v1.0</small></main>
+<script>
+const $=id=>document.getElementById(id);
+// MIDI numbers use C4 = 60. All examples are in C major.
+const chords={C:[60,64,67],F:[53,57,60],G:[55,59,62]};
+const labels={0:"до",2:"ре",4:"ми",5:"фа",7:"соль",9:"ля",11:"си"};
+const name=p=>labels[p%12];
+const examples=[
+  {melody:[76,74,76,79],beat:1,chord:"G"},
+  {melody:[72,76,77,76],beat:2,chord:"F"},
+  {melody:[79,77,79,76],beat:1,chord:"F"},
+  {melody:[79,76,74,76],beat:2,chord:"G"}
+];
+let lesson,current=-1,changed,selected,events,expected,description,practice,solved;
+const event=(beat,length,pitches,hand)=>({beat,length,pitches,hand});
+function melodyEvents(example,change){
+  const phrase=example.melody.map((p,i)=>event(i,1,[p],"right"));
+  const b=example.beat;
+  if(change)phrase.push(event(0,b,chords.C,"left"),event(b,1,chords[example.chord],"left"),event(b+1,3-b,chords.C,"left"));
+  else phrase.push(event(0,4,chords.C,"left"));
+  return phrase;
+}
+function button(parent,label,fn){
+  const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;parent.append(b);return b;
+}
+function choice(label,values){
+  const field=document.createElement("fieldset"),legend=document.createElement("legend");
+  legend.textContent=label;field.append(legend);
+  const group="q"+$("fields").children.length;
+  for(const value of values){
+    const tag=document.createElement("label"),input=document.createElement("input");
+    input.type="radio";input.name=group;input.value=value;input.required=true;
+    tag.append(input,document.createTextNode(value));field.append(tag);
+  }
+  $("fields").append(field);
+}
+const versions=["А","Б"];
+function newRound(type,saved=null){
+  stop();if(type!==lesson)current=-1;lesson=type;solved=false;selected=0;
+  const length=lesson==="melody"?examples.length:6;
+  current=Number.isInteger(saved?.current)&&saved.current>=0&&saved.current<length?saved.current:
+    current<0?Math.floor(Math.random()*length):(current+1+Math.floor(Math.random()*(length-1)))%length;
+  for(const id of ["melody","bass"])$(id).setAttribute("aria-pressed",String(id===lesson));
+  for(const id of ["fields","listen","parts","variants","staff"])$(id).replaceChildren();
+  $("message").textContent="";$("result").hidden=true;$("check").hidden=false;
+  if(lesson==="melody"){
+    const ex=examples[current],target=name(ex.melody[ex.beat]);changed=[0,1].includes(saved?.changed)?saved.changed:Math.floor(Math.random()*2);
+    events=versions.map((_,i)=>melodyEvents(ex,i===changed));
+    $("title").textContent="Когда меняется гармония?";
+    $("prompt").textContent="До мажор · 4/4. Послушай одну мелодию с двумя партиями левой руки. Считай четыре доли.";
+    versions.forEach((v,i)=>button($("listen"),"▶ Вариант "+v,()=>play(events[i])));
+    choice("В каком варианте меняется аккорд?",versions);choice("На какой доле он впервые меняется?",["1","2","3","4"]);
+    expected=[versions[changed],String(ex.beat+1)];
+    description="На доле "+(ex.beat+1)+" в варианте "+versions[changed]+" звучит "+chords[ex.chord].map(name).join("–")+" ("+(ex.chord==="G"?"D₅₃":"S₅₃")+"). Звук "+target+" входит в это трезвучие. В варианте "+versions[1-changed]+" тот же звук — вспомогательный к "+name(ex.melody[ex.beat-1])+" над тоникой.";
+    practice="Сыграй мелодию правой рукой. Повтори её с каждой из двух партий левой руки и пропой ноту, чья роль изменилась.";
+  }else{
+    const chordName=["C","F","G"][current>>1],triad=chords[chordName],inversion=[triad[1],triad[2],triad[0]+12],inverted=current%2===0;
+    const pair=inverted?[triad,inversion]:[inversion,triad];
+    events=[[event(0,2,pair[0],"left"),event(2,2,pair[1],"left")]];
+    $("title").textContent="Что изменилось в басу?";
+    $("prompt").textContent="До мажор. Настройся на тонику, затем послушай два положения трезвучия. Ответь про второе созвучие.";
+    button($("listen"),"▶ Тоника",()=>play([event(0,2,chords.C,"left")]));
+    button($("listen"),"▶ Два созвучия",()=>play(events[0]));
+    const notes=["до","ре","ми","фа","соль","ля","си"];
+    choice("Бас второго созвучия",notes);choice("Основной тон второго созвучия",notes);
+    choice("Функция в до мажоре",["Тоника","Субдоминанта","Доминанта"]);
+    const fn={C:"Тоника",F:"Субдоминанта",G:"Доминанта"}[chordName];
+    expected=[name(pair[1][0]),name(triad[0]),fn];
+    description="Бас движется "+name(pair[0][0])+" → "+name(pair[1][0])+". Основной тон — "+name(triad[0])+". Функция сохраняется: "+fn.toLowerCase()+". Во втором созвучии слышно "+(inverted?"первое обращение, терция в басу":"основной вид, основной тон в басу")+".";
+    practice="Сыграй оба положения левой рукой. Сначала пропой меняющийся бас, затем удержи голосом основной тон.";
+  }
+  button($("listen"),"Стоп",stop);
+  if(saved){
+    for(const input of $("fields").querySelectorAll("input"))input.checked=saved.values?.[input.name]===input.value;
+    if(saved.solved){selected=lesson==="melody"&&saved.selected===1?1:0;$("form").requestSubmit();}
+  }
+  save();
+}
+function save(){
+  const values={};for(const input of $("fields").querySelectorAll("input:checked"))values[input.name]=input.value;
+  try{localStorage.setItem("pianoHarmony-"+lesson,JSON.stringify({current,changed,selected,solved,values}));localStorage.setItem("pianoHarmonyLesson",lesson);}catch{}
+}
+function openLesson(type){
+  let saved;try{saved=JSON.parse(localStorage.getItem("pianoHarmony-"+type));}catch{}
+  newRound(type,saved);
+}
+$("fields").onchange=save;
+function showScore(){
+  const phrase=events[selected];
+  $("staff").replaceChildren(score(phrase));$("parts").replaceChildren();
+  for(const [label,hand] of (lesson==="melody"?[["Обе руки",""],["Левая","left"],["Правая","right"]]:[["Оба созвучия",""]])){
+    button($("parts"),"▶ "+label,()=>play(phrase.filter(e=>!hand||e.hand===hand)));
+  }
+  button($("parts"),"Стоп",stop);
+  [...$("variants").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));
+}
+$("form").onsubmit=e=>{
+  e.preventDefault();if(solved)return;
+  const values=[...new FormData(e.target).values()];
+  if(!expected.every((v,i)=>v===values[i])){$("message").textContent="Попробуй ещё раз. "+(lesson==="melody"?"Следи за левой рукой и считай доли.":"Пропой самый низкий звук каждого созвучия.");return;}
+  solved=true;$("message").textContent="Верно.";$("result").hidden=false;$("check").hidden=true;
+  $("fields").querySelectorAll("fieldset").forEach(f=>f.disabled=true);
+  $("explain").textContent=description;$("practice").textContent=practice;
+  if(lesson==="melody")versions.forEach((v,i)=>button($("variants"),"Ноты · "+v,()=>{stop();selected=i;showScore();save();}));
+  showScore();save();$("result").scrollIntoView({block:"nearest"});
+};
+function score(phrase){
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 370 180");svg.setAttribute("role","img");
+  svg.setAttribute("aria-label",phrase.map(e=>(e.hand==="right"?"Правая":"Левая")+" рука, доля "+(e.beat+1)+", "+e.pitches.map(name).join("–")).join(". "));
+  function add(tag,attrs,t){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(t)n.textContent=t;svg.append(n);}
+  const line=(x,y,x2,y2)=>add("line",{x1:x,y1:y,x2,y2,stroke:"#41374c"});
+  const diatonic=p=>7*Math.floor(p/12)+[0,2,4,5,7,9,11].indexOf(p%12);
+  for(const hand of ["right","left"]){
+    if(!phrase.some(e=>e.hand===hand))continue;
+    const bottom=hand==="right"?65:150,base=diatonic(hand==="right"?64:43);
+    for(let i=0;i<5;i++)line(10,bottom-8*i,356,bottom-8*i);
+    add("text",{x:13,y:bottom-(hand==="right"?6:10),"font-size":38},hand==="right"?"𝄞":"𝄢");
+    line(356,bottom-32,356,bottom);
+    for(const e of phrase.filter(e=>e.hand===hand)){
+      const x=75+e.beat*76,steps=e.pitches.map(p=>diatonic(p)-base);
+      for(let d=-2;d>=Math.min(...steps);d-=2)line(x-9,bottom-4*d,x+9,bottom-4*d);
+      for(let d=10;d<=Math.max(...steps);d+=2)line(x-9,bottom-4*d,x+9,bottom-4*d);
+      for(const d of steps)add("ellipse",{cx:x,cy:bottom-4*d,rx:5.8,ry:3.6,fill:e.length===1?"#392d48":"white",stroke:"#392d48"});
+      const low=bottom-4*Math.min(...steps),high=bottom-4*Math.max(...steps);
+      if(e.length<4){if((low+high)/2>=bottom-16)line(x+5,low,x+5,high-23);else line(x-5,high,x-5,low+23);}
+    }
+  }
+  return svg;
+}
+let ctx,bus,ticket=0;const buffers=new Map(),sampleNames=["C4","Ds4","Fs4","A4","C5","Ds5","Fs5","A5"];
+function stop(){ticket++;if(bus){const old=bus;bus=null;old.gain.setTargetAtTime(.0001,ctx.currentTime,.01);setTimeout(()=>old.disconnect(),80);}$("audioStatus").textContent="";}
+const sample=p=>Math.max(0,Math.min(sampleNames.length-1,Math.round((p-60)/3)));
+async function play(phrase){
+  stop();const id=ticket,beat=.62;
+  try{
+    try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch{}
+    ctx??=new (window.AudioContext||window.webkitAudioContext)();
+    await ctx.resume();if(id!==ticket)return;
+    $("audioStatus").textContent="Загружаем рояль…";
+    const roots=new Set(phrase.flatMap(e=>e.pitches.map(sample)));
+    await Promise.all([...roots].map(i=>{
+      if(!buffers.has(i))buffers.set(i,fetch("./sounds/"+sampleNames[i]+".mp3").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).catch(err=>{buffers.delete(i);throw err;}));
+      return buffers.get(i);
+    }));
+    if(id!==ticket)return;
+    bus=ctx.createGain();bus.connect(ctx.destination);const start=ctx.currentTime+.04;
+    for(const e of phrase)for(const p of e.pitches){
+      const i=sample(p),src=ctx.createBufferSource(),gain=ctx.createGain(),at=start+e.beat*beat,end=at+e.length*beat;
+      src.buffer=await buffers.get(i);if(id!==ticket)return;
+      src.playbackRate.value=2**((p-60-i*3)/12);
+      const volume=e.hand==="left"?.18:.36;
+      gain.gain.setValueAtTime(volume,at);gain.gain.setValueAtTime(volume,end-.09);gain.gain.exponentialRampToValueAtTime(.0001,end+.07);
+      src.connect(gain).connect(bus);src.onended=()=>{src.disconnect();gain.disconnect();};src.start(at);src.stop(end+.08);
+    }
+    $("audioStatus").textContent="Идёт воспроизведение…";
+    setTimeout(()=>{if(id===ticket)stop();},(Math.max(...phrase.map(e=>e.beat+e.length))*beat+.15)*1000);
+  }catch{if(id===ticket){stop();$("audioStatus").textContent="Не удалось включить рояль. Нажми воспроизведение ещё раз.";}}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+$("melody").onclick=()=>openLesson("melody");$("bass").onclick=()=>openLesson("bass");$("next").onclick=()=>newRound(lesson);
+let initialLesson;try{initialLesson=localStorage.getItem("pianoHarmonyLesson");}catch{}
+openLesson(location.hash==="#bass"?"bass":location.hash==="#melody"?"melody":initialLesson==="bass"?"bass":"melody");
+</script></body></html>
