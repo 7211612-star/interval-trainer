@@ -103,11 +103,17 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 #minorGuide strong,#minorGuide small{display:block}
 #minorGuide small{color:#574c68}
 #parallelOption[hidden]{display:none}
-#spellingChoices:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#49328a}#spellingChoices button{padding:7px 10px;background:#eee9fb;color:#49328a}#spellingChoices button[aria-pressed=true]{border-color:#7950c2}</style></head><body><main>
+#spellingChoices:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#49328a}#spellingChoices button{padding:7px 10px;background:#eee9fb;color:#49328a}#spellingChoices button[aria-pressed=true]{border-color:#7950c2}#kinshipMap:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:4px}
+#kinshipMap>div{border:1px solid #ded7ea;border-radius:8px;padding:4px 2px;text-align:center;align-content:center;font-size:12px;color:#54456e}
+#kinshipMap strong{display:block;font-size:14px}
+#kinshipMap [aria-current=step]{outline:2px solid #7950c2;outline-offset:-2px}
+#kinshipMap .done{background:#e5f4e9;color:#236b43}
+</style></head><body><main>
 <header class="app-header"><a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><strong>Виды минора</strong><div class="settings-options" id="minorKinds"></div><label id="parallelOption" hidden><input type="checkbox" id="parallelKeys"> Добавить параллельные тональности</label><strong>Отображение</strong><div id="displayOptions"><label><input type="checkbox" id="showNotation" checked> Нотный стан</label><label><input type="checkbox" id="showKeyboard" checked> Клавиатура</label><label><input type="checkbox" id="showLabels" checked> Подписи нот</label></div><button type="button" id="autoSound">Автоозвучивание: вкл.</button></div></details><small class="header-meta" id="summary"></small></header>
 
 
 <section class="task"><div class="prompt"><small id="progress"></small><a id="restartKeys" href="?section=keys&amp;restart=1" hidden>Начать заново</a><div class="progress-track"><span id="progressFill"></span></div><h2 id="question"></h2><div id="staff"></div></div>
+<div id="kinshipMap" aria-label="Схема родственных тональностей" hidden></div>
 <div id="minorGuide" hidden><strong></strong><small></small></div>
 
 <form id="form"><div id="questionAudio" hidden></div><div id="fields"></div><button id="submit">Проверить</button></form>
@@ -123,7 +129,7 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). В мелодическом миноре вверх повышаются VI и VII ступени, вниз звучит натуральный минор. В восходящем виде S и D мажорные. Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.43</small></main><script src="./piano-session.js?v=1"></script><script>
+<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.44</small></main><script src="./piano-session.js?v=1"></script><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -163,7 +169,7 @@ function settings(){
       group.append(b);
     });
   }
-  if(section==="keys")modes[2]="Главные трезвучия";
+  if(section==="keys")modes[2]="Круг тональностей";
   const allowed=[-1,...config.steps];options("modes",allowed.map(v=>modes[v+1]),allowed,mode,v=>mode=v);
   options("ranges",["До 2","До 4","До 7"],[2,4,7],limit,v=>limit=v);
   const kg=el("minorKinds");kg.replaceChildren();kindNames.forEach((name,k)=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("aria-pressed",String(kinds.includes(k)));b.onclick=()=>{if(kinds.includes(k)&&kinds.length===1)return;kinds=kinds.includes(k)?kinds.filter(x=>x!==k):[...kinds,k];localStorage.setItem("keysMinorKinds",JSON.stringify(kinds));deck=[];round=0;settings();begin()};kg.append(b)});
@@ -180,19 +186,20 @@ function shuffled(items) {
 }
 let chordIndex=0;
 const isRelation=()=>section==="keys"&&step===1;
-const chordCount=()=>el("parallelKeys").checked?6:3;
+const chordCount=()=>el("parallelKeys").checked?7:4;
 if(section==="keys"){
   el("parallelOption").hidden=false;
-  el("parallelKeys").checked=localStorage.getItem("keysParallelChords")==="on";
+  el("parallelKeys").checked=localStorage.getItem("keysParallelChords")!=="off";
   el("parallelKeys").onchange=()=>{
     localStorage.setItem("keysParallelChords",el("parallelKeys").checked?"on":"off");
-    if(isRelation()&&chordIndex>=chordCount()){
-      if(mode===1){round++;begin();}else{step=2;render();}
+    if(isRelation()&&chordIndex>=3){
+      chordIndex=3;render();
     }else if(isRelation())updateChordProgress();
     saveProgress();
   };
 }
 function updateChordProgress(){
+  drawKinshipMap();
   const prefix=mode===1?"Круг "+(round+1):"Шаг 2 из 4";
   el("progress").textContent=prefix+" · Трезвучие "+(chordIndex+1)+" из "+chordCount();
   if(mode===1)el("progressFill").style.width=(chordIndex+1)/chordCount()*100+"%";
@@ -204,16 +211,40 @@ function transposeSpelled(root,steps,semitones){
   const delta=(pitchClass(root)+semitones-pitchClass(letter)+18)%12-6;
   return letter+(delta<0?"b":"#").repeat(Math.abs(delta));
 }
-function chordTask(){
-  const i=chordIndex%3, base=triad([0,3,4][i]);
+function chordTask(index=chordIndex){
+  const natural=scale(count,minor);
+  if(index===chordCount()-1){
+    const altered=[...natural];
+    if(minor)altered[6]=raised(natural[6]);
+    else altered[5]=transposeSpelled(natural[5],0,-1);
+    const chord=triad(minor?4:3,altered);
+    return {prompt:minor?"Гармонический минор · повысь VII ступень и построй доминанту":"Гармонический мажор · понизь VI ступень и построй субдоминанту",
+      notes:chord,key:keyName(chord[0],!minor),feedback:(minor?"D₅₃":"s₅₃")+" · "+keyName(chord[0],!minor)};
+  }
+  const i=index%3, base=triad([0,3,4][i],natural);
   const baseMinor=(pitchClass(base[1])-pitchClass(base[0])+12)%12===3;
   const fn=["Тоника","Субдоминанта","Доминанта"][i],symbol=["T","S","D"][i];
   const label=(baseMinor?symbol.toLowerCase():symbol)+"₅₃";
-  if(chordIndex<3)return {prompt:"Построй трезвучие · "+fn,notes:base,feedback:label+" · "+keyName(base[0],baseMinor)};
+  if(index<3)return {key:keyName(base[0],baseMinor),prompt:"Построй трезвучие · "+fn,notes:base,feedback:label+" · "+keyName(base[0],baseMinor)};
   const root=transposeSpelled(base[0],baseMinor?2:-2,baseMinor?3:-3);
   const target=[root,transposeSpelled(root,2,baseMinor?4:3),transposeSpelled(root,4,7)];
-  return {prompt:"Построй тоническое трезвучие параллельной тональности к "+["тонике","субдоминанте","доминанте"][i],
+  return {key:keyName(root,!baseMinor),prompt:"Построй тоническое трезвучие параллельной тональности к "+["тонике","субдоминанте","доминанте"][i],
     notes:target,feedback:label+" · "+keyName(base[0],baseMinor)+" → "+keyName(root,!baseMinor)};
+}
+function drawKinshipMap(){
+  const host=el("kinshipMap");host.replaceChildren();
+  const symbols=minor?["t","s","d"]:["T","S","D"];
+  for(let i=0;i<chordCount();i++){
+    const special=i===chordCount()-1,cell=document.createElement("div"),value=document.createElement("strong");
+    const label=special?(minor?"D · VII↑":"s · VI↓"):i<3?symbols[i]:"↓ пар. "+symbols[i-3];
+    cell.style.gridColumn=special?"4":String(i%3+1);
+    cell.style.gridRow=special?"1 / span "+(chordCount()===7?2:1):i<3?"1":"2";
+    const done=i<chordIndex||(i===chordIndex&&solved);
+    cell.classList.toggle("done",done);
+    if(i===chordIndex)cell.setAttribute("aria-current","step");
+    value.textContent=done?chordTask(i).key.split(" · ")[1]:i===chordIndex?"?":"—";
+    cell.append(label,value);host.append(cell);
+  }
 }
 function answerKey(){
   const m=step===0?minor:!minor;
@@ -391,7 +422,8 @@ if(section==="keys"){
 }
 function updateKeyGuides(){
   const guide=el("minorGuide");
-  guide.hidden=section!=="keys"||!minor;
+  el("kinshipMap").hidden=!isRelation();
+  guide.hidden=section!=="keys"||!minor||isRelation();
   if(!guide.hidden){
     guide.querySelector("strong").textContent=kindNames[kind()]+" минор";
     guide.querySelector("small").textContent=minorRules[kind()];
@@ -435,7 +467,7 @@ function displaySettings(){el("notation").hidden=!el("showNotation").checked;doc
 for(const id of ["showNotation","showKeyboard","showLabels"]){const c=el(id);c.checked=localStorage.getItem("keys-"+id)!=="off";c.onchange=()=>{localStorage.setItem("keys-"+id,c.checked?"on":"off");displaySettings()};}
 let seriesMinorKind=null;
 function useMinorKind(k){harmonic=k===1;melodic=k===2;notes=currentScale();}
-let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress(){try{localStorage.setItem(progressKey,JSON.stringify({round,step,count,minor,harmonic,melodic,deck,mode,limit,questionDegree,seriesMinorKind,chordIndex:section==="keys"?chordIndex:undefined,solved,values:[...el("fields").querySelectorAll("input:checked,select")].map(x=>({name:x.name,value:x.value,pitch:step===2&&x.value?x.dataset.pitch:undefined}))}));}catch{}}function seriesSteps(){return config.steps.filter(v=>v!==9||minor);}function render() {
+let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress(){try{localStorage.setItem(progressKey,JSON.stringify({round,step,count,minor,harmonic,melodic,deck,mode,limit,questionDegree,seriesMinorKind,kinshipVersion:1,chordIndex:section==="keys"?chordIndex:undefined,solved,values:[...el("fields").querySelectorAll("input:checked,select")].map(x=>({name:x.name,value:x.value,pitch:step===2&&x.value?x.dataset.pitch:undefined}))}));}catch{}}function seriesSteps(){return config.steps.filter(v=>v!==9||minor);}function render() {
   generation++;solved=false;el("keyboard").querySelectorAll(".sounding").forEach(k=>k.classList.remove("sounding"));
   el("voicings").replaceChildren();el("questionAudio").replaceChildren();el("questionAudio").hidden=true;
   drawKeys([]);
@@ -447,7 +479,7 @@ let restoreDegree=null,questionDegree=null,restoring=false;function saveProgress
   const key=keyName(notes[0],minor);
   if(isRelation()){
     const task=chordTask();
-    const form=minor?(melodic?" · мелодический минор вверх":formLabel()):"";
+    const form=chordIndex===chordCount()-1?"":minor?" · натуральный минор":" · натуральный мажор";
     el("question").textContent=task.prompt+" · "+key+form;
     updateChordProgress();
     noteFields("Сыграй три ноты от основного тона",task.notes);
@@ -504,7 +536,7 @@ el("form").onsubmit=e=>{
   }
   answers.forEach(a=>a.group.disabled=true);
   solved=true;syncSlots();showPiano();
-  referenceButtons();if(step===10){const p=pitchesFor(notes),d=targetDegree,end=({1:0,3:2,5:4,6:7})[d];const ns=end===undefined?[notes[d]]:[notes[d],notes[end%7]];const pitches=end===undefined?[p[d]]:[p[d],end===7?p[0]+12:p[end]];drawKeys(ns,pitches);renderNotation([ns],true,false,[pitches]);const play=()=>playAbsolute(pitches,true,ns);action(end===undefined?"Ступень":"Разрешение",play);if(autoSound&&!restoring)play();}if(step===9){drawKeys(notes);}const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]],[pitchesFor(notes)[targetDegree]]);action("Ответ",()=>playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]));}else if(step===8){drawKeys(resolution,resolutionPitches());renderNotation([resolution],true,false,[resolutionPitches()]);action("Разрешение",()=>playResolution());}if(autoSound&&!restoring){if(step===2||step===9)playScale();else if(step===3)playGroups([[notes[questionDegree%7]]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]);else if(step===8)playResolution();else if(isRelation())playGroups([chordTask().notes]);else if(step<2)playGroups([[answerKey().root]]);}
+  if(!isRelation())referenceButtons();if(step===10){const p=pitchesFor(notes),d=targetDegree,end=({1:0,3:2,5:4,6:7})[d];const ns=end===undefined?[notes[d]]:[notes[d],notes[end%7]];const pitches=end===undefined?[p[d]]:[p[d],end===7?p[0]+12:p[end]];drawKeys(ns,pitches);renderNotation([ns],true,false,[pitches]);const play=()=>playAbsolute(pitches,true,ns);action(end===undefined?"Ступень":"Разрешение",play);if(autoSound&&!restoring)play();}if(step===9){drawKeys(notes);}const seventh=[4,6,1,3].map(d=>dominantNotes()[d]);if(step===4){audioButtons([triad(0),triad(3),triad(4),triad(0)]);action("T → S → D7 → T",()=>playGroups([triad(0),triad(3),seventh,triad(0)]));}else if(step===5)audioButtons([seventh,triad(0)]);else if(step===6)audioButtons(earOrder);else if(step===7){drawKeys([notes[targetDegree]],[pitchesFor(notes)[targetDegree]]);action("Ответ",()=>playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]));}else if(step===8){drawKeys(resolution,resolutionPitches());renderNotation([resolution],true,false,[resolutionPitches()]);action("Разрешение",()=>playResolution());}if(autoSound&&!restoring){if(step===2||step===9)playScale();else if(step===3)playGroups([[notes[questionDegree%7]]]);else if(step===5)playGroups([seventh,triad(0)]);else if(step===6)playGroups(earOrder);else if(step===7)playAbsolute([pitchesFor(notes)[targetDegree]],true,[notes[targetDegree]]);else if(step===8)playResolution();else if(isRelation())playGroups([chordTask().notes]);else if(step<2)playGroups([[answerKey().root]]);}
   el("message").textContent="";if(isRelation()){const task=chordTask();el("message").textContent=task.feedback+" · "+task.notes.map(noteName).join("–");audioButtons([task.notes]);}else if(step<2){const target=answerKey();const b=el("fields").querySelector(".note-slot");b.textContent="✓ "+keyName(target.root,target.minor);}
   el("submit").hidden=true;el("next").hidden=false;
   el("next").textContent=(mode>=0||step===seriesSteps().at(-1))?"Следующее задание →":"Дальше →";if(isRelation())updateChordProgress();el("next").focus();saveProgress();
@@ -522,7 +554,7 @@ if(section==="keys"&&new URLSearchParams(location.search).get("restart")==="1"){
 }
 if(saved&&Number.isInteger(saved.count)&&Math.abs(saved.count)<=7&&Number.isInteger(saved.step)&&config.steps.includes(saved.step)&&(saved.mode===-1||config.steps.includes(saved.mode))&&(saved.step!==9||saved.minor)){({round,step,count,minor,harmonic,melodic,deck,mode,limit}=saved);melodic=!!melodic;deck=(deck||[]).filter(c=>!c[1]||kinds.includes(c[3]?2:c[2]?1:0));notes=currentScale();restoreDegree=saved.questionDegree;seriesMinorKind=saved.seriesMinorKind??null;restoring=true;
 if(isRelation()){
-  if(Number.isInteger(saved.chordIndex)&&saved.chordIndex>=0&&saved.chordIndex<chordCount())chordIndex=saved.chordIndex;
+  if(saved.kinshipVersion===1&&Number.isInteger(saved.chordIndex)&&saved.chordIndex>=0&&saved.chordIndex<chordCount())chordIndex=saved.chordIndex;
   else{saved.values=[];saved.solved=false;}
 }
 }settings();initKeyboard();displaySettings();if(restoring){render();const selects=[...el("fields").querySelectorAll("select")];let i=0;for(const v of saved.values||[]){if(v.name){const input=[...el("fields").querySelectorAll("input")].find(x=>x.name===v.name&&x.value===v.value);if(input)input.checked=true;}else if(selects[i]){const select=selects[i++];select.value=v.value;if(step===2&&v.value&&v.pitch!=null)select.dataset.pitch=v.pitch;}}if(step===2&&saved.solved&&slots().every(s=>s.dataset.pitch===undefined)){
