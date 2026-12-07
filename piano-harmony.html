@@ -26,8 +26,8 @@ label:has(input){min-height:44px}legend{font-weight:650}summary{cursor:pointer}s
 <p>Бас — самый низкий звучащий голос. Основной тон даёт трезвучию название и сохраняется при обращении. Когда в басу терция трезвучия, это первое обращение, или секстаккорд.</p>
 <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев · Элементарная теория музыки, раздел об обращениях трезвучия</a><br>
 <a href="https://elliotthauser.com/openmusictheory/embellishingTones.html">Open Music Theory · Неаккордовые звуки</a></details>
-<small>Гармония за фортепиано · v1.0</small></main>
-<script>
+<small>Гармония за фортепиано · v1.1</small></main>
+<script src="./piano-session.js?v=1"></script><script>
 const $=id=>document.getElementById(id);
 // MIDI numbers use C4 = 60. All examples are in C major.
 const chords={C:[60,64,67],F:[53,57,60],G:[55,59,62]};
@@ -163,15 +163,16 @@ async function play(phrase){
   stop();const id=ticket,beat=.62;
   try{
     try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch{}
-    ctx??=new (window.AudioContext||window.webkitAudioContext)();
-    await ctx.resume();if(id!==ticket)return;
+    const device=await session.ready();
+    if(id!==ticket||!session.owns(device))return;
+    ctx=device;
     $("audioStatus").textContent="Загружаем рояль…";
     const roots=new Set(phrase.flatMap(e=>e.pitches.map(sample)));
     await Promise.all([...roots].map(i=>{
       if(!buffers.has(i))buffers.set(i,fetch("./sounds/"+sampleNames[i]+".mp3").then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).catch(err=>{buffers.delete(i);throw err;}));
       return buffers.get(i);
     }));
-    if(id!==ticket)return;
+    if(id!==ticket||!session.owns(device))return;
     bus=ctx.createGain();bus.connect(ctx.destination);const start=ctx.currentTime+.04;
     for(const e of phrase)for(const p of e.pitches){
       const i=sample(p),src=ctx.createBufferSource(),gain=ctx.createGain(),at=start+e.beat*beat,end=at+e.length*beat;
@@ -185,7 +186,7 @@ async function play(phrase){
     setTimeout(()=>{if(id===ticket)stop();},(Math.max(...phrase.map(e=>e.beat+e.length))*beat+.15)*1000);
   }catch{if(id===ticket){stop();$("audioStatus").textContent="Не удалось включить рояль. Нажми воспроизведение ещё раз.";}}
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+const session=createPianoSession(stop);
 $("melody").onclick=()=>openLesson("melody");$("bass").onclick=()=>openLesson("bass");$("next").onclick=()=>newRound(lesson);
 let initialLesson;try{initialLesson=localStorage.getItem("pianoHarmonyLesson");}catch{}
 openLesson(location.hash==="#bass"?"bass":location.hash==="#melody"?"melody":initialLesson==="bass"?"bass":"melody");

@@ -43,7 +43,7 @@ output {display:block;margin-top:12px}
 <output id="feedback" aria-live="polite"></output>
 </section>
 </main>
-<script>
+<script src="./piano-session.js?v=1"></script><script>
 const phrases = [
   [[72,74,76,79], "Ре соединяет до и ми."],
   [[76,77,79,76], "Фа соединяет ми и соль."],
@@ -56,6 +56,7 @@ const beat = 0.7;
 const get = id => document.getElementById(id);
 let current = 0;
 let context;
+const session=createPianoSession(stop);
 let active;
 let generation = 0;
 function render() {
@@ -116,15 +117,15 @@ async function play(mode) {
   try {
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
     get("audioStatus").textContent = "Загружаем звуки фортепиано…";
-    context ??= new (window.AudioContext || window.webkitAudioContext)();
-    await context.resume();
-    if (ticket !== generation) return;
+    const ctx = await session.ready();
+    if (ticket !== generation || !session.owns(ctx)) return;
+    context = ctx;
     const melody = phrases[current][0];
     const bass = [60,64,67];
     const pitches = mode === "left" ? bass : mode === "right" ? melody : bass.concat(melody);
     const roots = new Set(pitches.map(sampleIndex));
     const buffers = new Map(await Promise.all(Array.from(roots, async root => [root, await loadSample(root)])));
-    if (ticket !== generation) return;
+    if (ticket !== generation || !session.owns(ctx)) return;
     active = context.createGain();
     active.connect(context.destination);
     const start = context.currentTime + 0.04;
