@@ -102,30 +102,27 @@ main{padding-top:12px;gap:8px}.app-header{grid-template-columns:32px minmax(0,1f
 #minorGuide{color:#49328a;line-height:1.35}
 #minorGuide strong,#minorGuide small{display:block}
 #minorGuide small{color:#574c68}
-#signatureGuide{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-#signatureGuide summary{color:#654499;font-size:13px;width:fit-content;padding:3px 0}
-#signatureGuide ul{margin:4px 0;padding-inline-start:20px;font-size:13px;line-height:1.45}
 </style></head><body><main>
 <header class="app-header"><a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><h1>🎹 Тональности</h1><details class="compact-settings" id="settings"><summary aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-body"><strong>Вариант упражнения</strong><div class="settings-options" id="modes"></div><strong>Ключевые знаки</strong><div class="settings-options" id="ranges"></div><strong>Виды минора</strong><div class="settings-options" id="minorKinds"></div><strong>Отображение</strong><div id="displayOptions"><label><input type="checkbox" id="showNotation" checked> Нотный стан</label><label><input type="checkbox" id="showKeyboard" checked> Клавиатура</label><label><input type="checkbox" id="showLabels" checked> Подписи нот</label></div><button type="button" id="autoSound">Автоозвучивание: вкл.</button></div></details><small class="header-meta" id="summary"></small></header>
 
 
 <section class="task"><div class="prompt"><small id="progress"></small><a id="restartKeys" href="?section=keys&amp;restart=1" hidden>Начать заново</a><div class="progress-track"><span id="progressFill"></span></div><h2 id="question"></h2><div id="staff"></div></div>
 <div id="minorGuide" hidden><strong></strong><small></small></div>
-<details id="signatureGuide" hidden><summary>Как определить тональность по знакам?</summary><ul>
+
+<form id="form"><div id="questionAudio" hidden></div><div id="fields"></div><button id="submit">Проверить</button></form>
+<output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
+<span id="pianoHome" hidden></span><section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-tools" id="entryTools" hidden><button type="button" id="collapsePiano">Свернуть ▾</button><button type="button" id="eraseNote">⌫ Удалить</button><button type="button" id="clearNotes">Очистить</button><button type="button" id="spellNote">Другое написание</button></div><div id="notation" aria-label="Нотная запись"></div><div class="keyboard-zoom"><span>Масштаб клавиатуры</span><span class="zoom-pair"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button><button type="button" id="zoomAuto">Авто</button></span></div><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><button type="button" id="resetSound" style="font-size:11px;padding:4px 8px;margin-top:4px">↻ Звук</button><output id="soundStatus" aria-live="polite"></output></section>
+<details id="reasoning"><summary>Как рассуждать</summary><template id="keySignatureRules"><h3>Как определить тональность по знакам?</h3><ul>
 <li><b>Диезы.</b> От последнего ключевого диеза поднимись на 0,5 тона — получишь тонику мажора. Например, фа♯ → соль.</li>
 <li><b>Два бемоля и больше.</b> Предпоследний ключевой бемоль называет тонику мажора. При си♭ и ми♭ это си♭ мажор.</li>
 <li><b>Один бемоль</b> — фа мажор. <b>Без знаков</b> — до мажор.</li>
 <li><b>Если спрашивают минор,</b> от найденной мажорной тоники спустись на малую терцию (1,5 тона). Получишь тонику параллельного минора.</li>
-</ul></details>
-<form id="form"><div id="questionAudio" hidden></div><div id="fields"></div><button id="submit">Проверить</button></form>
-<output id="message" aria-live="polite"></output><button id="next" hidden>Дальше →</button></section>
-<span id="pianoHome" hidden></span><section id="piano"><h2>На клавиатуре</h2><div id="voicings"></div><p id="playing" aria-live="polite"></p><div class="piano-tools" id="entryTools" hidden><button type="button" id="collapsePiano">Свернуть ▾</button><button type="button" id="eraseNote">⌫ Удалить</button><button type="button" id="clearNotes">Очистить</button><button type="button" id="spellNote">Другое написание</button></div><div id="notation" aria-label="Нотная запись"></div><div class="keyboard-zoom"><span>Масштаб клавиатуры</span><span class="zoom-pair"><button type="button" id="zoomOut">−</button><button type="button" id="zoomIn">+</button><button type="button" id="zoomAuto">Авто</button></span></div><div class="piano-scroll"><div class="piano" id="keyboard" role="group" aria-label="Фортепиано"></div></div><button type="button" id="resetSound" style="font-size:11px;padding:4px 8px;margin-top:4px">↻ Звук</button><output id="soundStatus" aria-live="polite"></output></section>
-<details><summary>Как рассуждать</summary><h3>Устойчивость ступеней</h3><div class="stability-map"><span class="stable">I</span><span class="unstable">II</span><span class="stable">III</span><span class="unstable">IV</span><span class="stable">V</span><span class="unstable">VI</span><span class="unstable">VII</span></div><p>Зелёные — устойчивые I, III, V. Оранжевые — неустойчивые II, IV, VI, VII. В мажоре и всех видах минора номера одинаковы.</p><p>Основные учебные разрешения: II → I или III; IV → III; VI → V; VII → VIII (тоника). В музыке возможны и другие варианты. В натуральном миноре VII ступень тяготеет к тонике слабее, чем повышенная VII в гармоническом миноре.</p><p>Диезы появляются в порядке фа, до, соль, ре, ля, ми, си. Тоника мажора на полутон выше последнего диеза. При двух и более бемолях предпоследний бемоль называет мажорную тонику. Один бемоль — фа мажор, без знаков — до мажор.</p>
+</ul></template><h3>Устойчивость ступеней</h3><div class="stability-map"><span class="stable">I</span><span class="unstable">II</span><span class="stable">III</span><span class="unstable">IV</span><span class="stable">V</span><span class="unstable">VI</span><span class="unstable">VII</span></div><p>Зелёные — устойчивые I, III, V. Оранжевые — неустойчивые II, IV, VI, VII. В мажоре и всех видах минора номера одинаковы.</p><p>Основные учебные разрешения: II → I или III; IV → III; VI → V; VII → VIII (тоника). В музыке возможны и другие варианты. В натуральном миноре VII ступень тяготеет к тонике слабее, чем повышенная VII в гармоническом миноре.</p><p id="shortSignatureRule">Диезы появляются в порядке фа, до, соль, ре, ля, ми, си. Тоника мажора на полутон выше последнего диеза. При двух и более бемолях предпоследний бемоль называет мажорную тонику. Один бемоль — фа мажор, без знаков — до мажор.</p>
 <p>Параллельный минор начинается на VI ступени мажора, малой терцией ниже его тоники. У пары одинаковые ключевые знаки. Чтобы узнать, какая тональность звучит в пьесе, слушай, к какой тонике тяготеет музыка.</p>
 <p>Тоника, субдоминанта и доминанта — I, IV и V ступени. Построй на каждой трезвучие через ступень. В натуральном мажоре получатся T, S, D, в натуральном миноре — t, s, d. В гармоническом миноре VII ступень повышается, поэтому доминанта становится мажорной (D). В мелодическом миноре вверх повышаются VI и VII ступени, вниз звучит натуральный минор. В восходящем виде S и D мажорные. Повышение записывают перед нотой, ключевые знаки остаются прежними.</p>
 <p>До, ре, ми, фа, соль, ля, си = C, D, E, F, G, A, B. Например, B♭ — си-бемоль, Bm — си минор. Обозначение m после буквы означает минор.</p>
 <p>Подробнее: <a href="https://djvu.online/file/Lk3ghHlnwmRi4">Т. Вахромеева, «Справочник по музыкальной грамоте и сольфеджио»</a> · <a href="https://djvu.online/file/VTDgNlSEOsAix">В. Вахромеев, «Элементарная теория музыки», § 44</a>.</p></details>
-<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.38</small></main><script src="./piano-session.js?v=1"></script><script>
+<small style="grid-column:1/-1;text-align:center">Тренажёр · v1.39</small></main><script src="./piano-session.js?v=1"></script><script>
 const letters = "CDEFGAB";
 const syllables = ["до","ре","ми","фа","соль","ля","си"];
 const sharpOrder = "FCGDAEB", flatOrder = "BEADGCF";
@@ -328,6 +325,11 @@ let earOrder=[],targetDegree=0,resolution=[];const romans=["I","II","III","IV","
   "Вверх и вниз — VII ступень повышена на 0,5 тона относительно натурального минора.",
   "Вверх — VI и VII ступени повышены на 0,5 тона. Вниз — натуральный минор, без этих повышений."
 ];
+if(section==="keys"){
+  const rules=el("keySignatureRules");
+  rules.replaceWith(rules.content.cloneNode(true));
+  el("shortSignatureRule").remove();
+}
 function updateKeyGuides(){
   const guide=el("minorGuide");
   guide.hidden=section!=="keys"||!minor;
@@ -335,7 +337,7 @@ function updateKeyGuides(){
     guide.querySelector("strong").textContent=kindNames[kind()]+" минор";
     guide.querySelector("small").textContent=minorRules[kind()];
   }
-  el("signatureGuide").hidden=section!=="keys"||step!==0;
+
 }
 function referenceButtons(){if(el("zoomAuto").dataset.enabled==="true")requestAnimationFrame(fitScale);const host=el("voicings"),info=document.createElement("div");info.className="scale-info";const title=document.createElement("strong");title.textContent=minor?kindNames[kind()]+" минор":"Мажор";info.append(title);if(minor){const hint=document.createElement("small");hint.textContent=melodic?"Вверх: VI и VII +0,5 тона · вниз: натуральный":harmonic?"VII ступень +0,5 тона вверх и вниз":"VI и VII без повышения";info.append(hint)}if(section!=="keys"||!minor)host.append(info);const row=document.createElement("div");row.className="scale-actions";for(const [label,fn] of [["Гамма ↑",()=>playScale()],["Гамма ↓",()=>playScale(true)],["Тоника",()=>playGroups([triad(0)])]]){const b=document.createElement("button");b.type="button";b.textContent="▶ "+label;b.onclick=fn;row.append(b)}host.append(row);}
 let notationState={groups:[],arp:false,desc:false};
