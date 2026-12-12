@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Тональности · Музыкальные тренажёры</title>
     <link rel="stylesheet" href="./trainer.css?v=1" />
-    <link rel="stylesheet" href="./header.css?v=2" />
+    <link rel="stylesheet" href="./header.css?v=3" />
     <style>
       * {
         box-sizing: border-box;
@@ -24,7 +24,6 @@
       main {
         max-width: 760px;
         margin: auto;
-        padding: 28px 16px 60px;
       }
       a {
         color: #56349a;
@@ -184,7 +183,6 @@
       }
       main {
         max-width: 850px;
-        padding: 24px 16px;
       }
       h1 {
         font-size: 26px;
@@ -292,6 +290,7 @@
       /* Shared spacing for the task, keyboard and reference panel. */
       main {
         display: grid;
+        --edge-gap: 0px;
         gap: 12px;
       }
       main > section,
@@ -399,7 +398,6 @@
       main {
         width: 100%;
         grid-template-columns: minmax(0, 1fr);
-        padding-inline: clamp(10px, 2vw, 24px);
       }
       main > * {
         min-width: 0;
@@ -537,7 +535,6 @@
       }
       main {
         position: relative;
-        padding-top: 26px;
       }
       @media (min-width: 1000px) {
         main {
@@ -863,7 +860,6 @@
         display: none !important;
       } /* Compact layout v1.30 */
       main {
-        padding-top: 12px;
         gap: 8px;
       }
       .progress-track {
@@ -956,8 +952,7 @@
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: none;
           grid-auto-rows: auto;
-          gap: 12px;
-          padding: 20px 24px 32px;
+          gap: 8px;
         }
         main > .task,
         main > #piano,
@@ -1118,7 +1113,7 @@
     </style>
   </head>
   <body>
-    <main>
+    <main class="trainer">
       <header class="app-header">
         <a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"
           ><svg
@@ -1270,7 +1265,7 @@
           >.
         </p>
       </details>
-      <footer class="trainer-footer">Тренажёр · v1.46</footer>
+      <footer class="trainer-footer">Тренажёр · v1.47</footer>
     </main>
     <script src="./piano-session.js?v=2"></script>
     <script>
