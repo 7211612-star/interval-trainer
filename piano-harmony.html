@@ -7,6 +7,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Гармония за фортепиано</title>
+    <link rel="stylesheet" href="./header.css?v=2" />
     <style>
       * {
         box-sizing: border-box;
@@ -22,14 +23,10 @@
       main {
         max-width: 760px;
         margin: auto;
-        padding: 20px 14px max(24px, env(safe-area-inset-bottom));
+        padding: 12px 14px max(12px, env(safe-area-inset-bottom));
       }
       a {
         color: #643cb5;
-      }
-      h1 {
-        font-size: clamp(24px, 5vw, 36px);
-        margin: 12px 0;
       }
       h2 {
         font-size: 21px;
@@ -89,12 +86,6 @@
       summary {
         cursor: pointer;
       }
-      small {
-        display: block;
-        text-align: center;
-        margin: 18px;
-        color: #625b72;
-      }
       #message {
         font-weight: 650;
       }
@@ -112,8 +103,10 @@
   </head>
   <body>
     <main>
-      <a href="./index.html">‹ В меню</a>
-      <h1>Гармония за фортепиано</h1>
+      <header class="app-header">
+        <a class="home-back" href="./" aria-label="Все тренажёры">←</a>
+        <h1>Гармония за фортепиано</h1>
+      </header>
       <nav class="row" aria-label="Уроки">
         <button id="melody">Мелодия и гармония</button><button id="bass">Бас и основной тон</button>
       </nav>
@@ -154,7 +147,7 @@
           >Open Music Theory · Неаккордовые звуки</a
         >
       </details>
-      <small>Гармония за фортепиано · v1.2</small>
+      <footer class="trainer-footer">Тренажёр · v1.3</footer>
     </main>
     <script src="./piano-session.js?v=2"></script>
     <script>

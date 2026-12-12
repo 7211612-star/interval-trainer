@@ -1,6 +1,6 @@
 .app-header {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 40px;
+  grid-template-columns: 32px max-content minmax(0, 1fr);
   align-items: center;
   gap: 6px;
   position: relative;
@@ -8,8 +8,7 @@
 .app-header h1 {
   margin: 0;
   min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   font-size: clamp(16px, 4.5vw, 25px);
   line-height: 1.15;
 }
@@ -36,11 +35,11 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: #eee9fb;
+  background: transparent;
   border-radius: 12px;
   justify-self: end;
   min-width: 0;
-  max-width: 100%;
+  width: 100%;
   position: relative;
   box-shadow: none;
 }
@@ -49,9 +48,11 @@
 }
 .app-header #settings summary {
   display: flex;
+  justify-content: flex-end;
+  container-type: inline-size;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
+  gap: 6px;
+  padding: 0;
   font-size: 20px;
   font-weight: 650;
   line-height: 1.55;
@@ -65,7 +66,7 @@
 }
 .app-header .settings-body {
   position: absolute;
-  top: 40px;
+  top: 100%;
   left: 0;
   right: 0;
   z-index: 1100; /* Above the docked piano. */
@@ -81,8 +82,50 @@
 .app-header .home-back:focus-visible {
   outline: 2px solid #7950c2;
 }
+.settings-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eee9fb;
+}
 .header-meta {
-  grid-column: 1/-1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
+  font-weight: 400;
   color: #655779;
+}
+.trainer-footer {
+  grid-column: 1 / -1;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #655779;
+  margin: 6px 0 0;
+}
+/* Allow space for the gear and keep the range together. */
+@container (max-width: 184px) {
+  .header-meta .range-unit {
+    display: none;
+  }
+}
+@container (max-width: 140px) {
+  .header-meta .mode-range {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .app-header {
+    grid-template-columns: 28px max-content minmax(0, 1fr);
+    gap: 4px;
+  }
+  .app-header h1 {
+    font-size: clamp(13px, 4vw, 16px);
+  }
+  .header-meta {
+    font-size: 11px;
+  }
 }

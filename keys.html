@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Тональности · Музыкальные тренажёры</title>
     <link rel="stylesheet" href="./trainer.css?v=1" />
-    <link rel="stylesheet" href="./header.css?v=1" />
+    <link rel="stylesheet" href="./header.css?v=2" />
     <style>
       * {
         box-sizing: border-box;
@@ -538,11 +538,6 @@
       main {
         position: relative;
         padding-top: 26px;
-      }
-      .app-header #summary {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
       }
       @media (min-width: 1000px) {
         main {
@@ -1140,8 +1135,9 @@
         ></a>
         <h1>🎹 Тональности</h1>
         <details class="compact-settings" id="settings">
-          <summary aria-label="Настройки" title="Настройки">
-            <span aria-hidden="true">⚙</span>
+          <summary aria-label="Настройки" aria-describedby="summary" title="Настройки">
+            <span class="header-meta" id="summary"><span id="modeName"></span><span class="mode-range"> · до <span id="rangeLimit"></span><span class="range-unit"> знаков</span></span></span>
+            <span class="settings-icon" aria-hidden="true">⚙</span>
           </summary>
           <div class="settings-body">
             <strong>Вариант упражнения</strong>
@@ -1161,7 +1157,6 @@
             <button type="button" id="autoSound">Автоозвучивание: вкл.</button>
           </div>
         </details>
-        <small class="header-meta" id="summary"></small>
       </header>
 
       <section class="task">
@@ -1275,7 +1270,7 @@
           >.
         </p>
       </details>
-      <small style="grid-column: 1/-1; text-align: center">Тренажёр · v1.45</small>
+      <footer class="trainer-footer">Тренажёр · v1.46</footer>
     </main>
     <script src="./piano-session.js?v=2"></script>
     <script>
@@ -1468,7 +1463,9 @@
           };
           kg.append(b);
         });
-        el("summary").textContent = modes[mode + 1] + " · до " + limit + " знаков";
+        el("modeName").textContent = modes[mode + 1];
+        el("rangeLimit").textContent = limit;
+        el("summary").title = el("summary").textContent;
       }
 
       function shuffled(items) {

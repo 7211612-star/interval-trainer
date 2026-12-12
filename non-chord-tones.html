@@ -8,6 +8,7 @@
   /><link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Неаккордовые звуки · Музыкальные тренажёры</title>
+  <link rel="stylesheet" href="./header.css?v=2" />
   <style>
     * {
       box-sizing: border-box;
@@ -23,16 +24,10 @@
     main {
       max-width: 760px;
       margin: auto;
-      padding: 32px 16px;
+      padding: 12px 16px;
     }
     a {
       color: #5a36aa;
-    }
-    h1 {
-      font-size: clamp(30px, 6vw, 46px);
-      line-height: 1.1;
-      letter-spacing: -0.035em;
-      margin: 32px 0 10px;
     }
     section {
       background: white;
@@ -103,8 +98,10 @@
     }
   </style>
   <main>
-    <a href="./index.html">← Все тренажёры</a>
-    <h1>Неаккордовые звуки</h1>
+    <header class="app-header">
+      <a class="home-back" href="./" aria-label="Все тренажёры">←</a>
+      <h1>Неаккордовые звуки</h1>
+    </header>
     <p>
       Левая рука держит аккорд до мажор (C): до, ми и соль. Послушай, как на его фоне движется мелодия правой
       руки.
@@ -126,7 +123,7 @@
       <button id="next" hidden>Следующий такт →</button>
       <output id="feedback" aria-live="polite"></output>
     </section>
-    <small>Тренажёр · v1.0</small>
+    <footer class="trainer-footer">Тренажёр · v1.1</footer>
   </main>
   <script src="./piano-session.js?v=2"></script>
   <script>

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Интервалы — тренажёр</title>
     <link rel="stylesheet" href="./trainer.css?v=1" />
-    <link rel="stylesheet" href="./header.css?v=1" />
+    <link rel="stylesheet" href="./header.css?v=2" />
     <style>
       :root {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -445,12 +445,6 @@
         font-size: 14px;
         font-weight: 650;
       }
-      footer {
-        text-align: right;
-        color: #77718e;
-        font-size: 11px;
-        margin: 12px 2px 0;
-      }
       @media (max-width: 360px) {
         .task-toolbar .notes {
           font-size: 12px;
@@ -785,8 +779,9 @@
         ></a>
         <h1>Интервалы</h1>
         <details class="compact-settings" id="settings">
-          <summary aria-label="Настройки" title="Настройки">
-            <span aria-hidden="true">⚙</span>
+          <summary aria-label="Настройки" aria-describedby="settingsSummary" title="Настройки">
+            <span class="header-meta" id="settingsSummary"></span>
+            <span class="settings-icon" aria-hidden="true">⚙</span>
           </summary>
           <div class="settings-body">
             <label>Режим тренировки</label>
@@ -824,7 +819,6 @@
             </select>
           </div>
         </details>
-        <small class="header-meta" id="settingsSummary">Простые · Базовая</small>
       </header>
       <section class="card task-card">
         <div class="task-toolbar">
@@ -919,7 +913,7 @@
         <button type="button" id="quizNext" hidden>Следующий вопрос</button>
         <div id="quizFeedback" role="status" aria-atomic="true"></div>
       </section>
-      <footer>Тренажёр по сольфеджио · v1.36</footer>
+      <footer class="trainer-footer">Тренажёр · v1.37</footer>
     </main>
     <script src="./piano-session.js?v=2"></script>
     <script>
