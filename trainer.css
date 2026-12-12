@@ -1,0 +1,102 @@
+.piano {
+  position: relative;
+  height: 145px;
+  display: grid;
+  grid-template-columns: repeat(var(--key-count, 15), var(--white-width, 34px));
+  margin: 12px 0 12px;
+  user-select: none;
+  overflow: visible;
+  width: max-content;
+  isolation: isolate;
+}
+.white {
+  position: relative;
+  min-width: 0;
+  background: linear-gradient(white, #f0eff9);
+  border: 1px solid #9695a6;
+  border-radius: 0 0 7px 7px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding-bottom: 12px;
+  font-size: clamp(8px, 1.7vw, 12px);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.white.hit {
+  background: #bba7ff;
+  box-shadow: inset 0 -5px 0 #8661e5;
+}
+.white.hit.lower {
+  background: #9a7cf0;
+}
+.white.hit.upper {
+  background: #c4b3ff;
+}
+.white,
+.black {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.white:active {
+  background: #ddd2ff;
+}
+.black:active {
+  background: #956aff;
+}
+.black {
+  position: absolute;
+  top: 0;
+  width: calc(var(--white-width, 34px) * 0.64);
+  height: 87px;
+  background: #252533;
+  border-radius: 0 0 5px 5px;
+  z-index: 2;
+  transform: translateX(-50%);
+}
+.black.hit {
+  background: #6b42dd;
+  box-shadow: inset 0 -5px 0 #5131af;
+}
+.black.hit.lower {
+  background: #6b42dd;
+}
+.black.hit.upper {
+  background: #a28bf6;
+}
+.black span {
+  color: white;
+  font-size: 10px;
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.settings-body label {
+  font-size: 12px;
+  margin: 8px 0 4px;
+}
+.settings-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.settings-options button {
+  background: #e2daf7;
+  color: #49328a;
+  font-size: 11px;
+  padding: 8px 1px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.settings-options button[aria-pressed="true"] {
+  background: #7449e8;
+  color: white;
+}
+.compact-settings select[hidden] {
+  display: none;
+}
+.compact-settings + .progress {
+  margin-top: 8px;
+}
