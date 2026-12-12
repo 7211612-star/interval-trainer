@@ -9,7 +9,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Квинтовый круг</title
-  ><link rel="stylesheet" href="./header.css?v=1" />
+  ><link rel="stylesheet" href="./header.css?v=3" />
   <style>
     * {
       box-sizing: border-box;
@@ -23,7 +23,6 @@
     main {
       max-width: 650px;
       margin: auto;
-      padding: 16px 12px;
     }
     a {
       display: block;
@@ -31,13 +30,6 @@
       color: #7045cf;
       font-size: 26px;
       text-decoration: none;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 8px 0 16px;
     }
     h1 {
       font-size: 21px;
@@ -249,9 +241,6 @@
         padding-bottom: 65px;
       }
     }
-    .app-header {
-      margin: 0 0 8px;
-    }
     .settings-body select {
       display: block;
       width: 100%;
@@ -279,7 +268,6 @@
     main {
       width: 100%;
       max-width: 850px;
-      padding: 12px clamp(10px, 2vw, 24px) 32px;
     }
     section,
     details:not(.compact-settings) {
@@ -290,24 +278,12 @@
     @media (min-width: 1000px) {
       main {
         max-width: 1100px;
-        padding: 20px 24px 32px;
       }
       .app-header .settings-body {
         left: auto;
         width: min(600px, 100%);
         right: 0;
       }
-    }
-    #modeMeta {
-      text-align: left;
-      font-size: 12px;
-      line-height: 1.55;
-      justify-self: start;
-      background: transparent;
-      border: 0;
-      padding: 2px 0;
-      color: #654499;
-      text-decoration: underline;
     }
     #wheel svg {
       max-height: clamp(145px, 26vh, 250px);
@@ -323,7 +299,7 @@
       max-width: 180px;
     }
   </style>
-  <main>
+  <main class="trainer">
     <header class="app-header">
       <a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"
         ><svg
@@ -340,8 +316,9 @@
       ></a>
       <h1>Квинтовый круг</h1>
       <details class="compact-settings" id="settings">
-        <summary aria-label="Настройки" title="Настройки">
-          <span aria-hidden="true">⚙</span>
+        <summary aria-label="Настройки" aria-describedby="modeMeta" title="Настройки">
+          <span class="header-meta" id="modeMeta"></span>
+          <span class="settings-icon" aria-hidden="true">⚙</span>
         </summary>
         <div class="settings-body">
           <strong>Вариант упражнения</strong
@@ -352,7 +329,6 @@
           </select>
         </div>
       </details>
-      <button class="header-meta" id="modeMeta" type="button" aria-controls="settings"></button>
     </header>
     <section>
       <small id="progress"></small>
@@ -373,7 +349,7 @@
       </p>
       <div id="reference"></div>
     </details>
-    <small>Квинтовый круг · v1.6</small>
+    <footer class="trainer-footer">Тренажёр · v1.8</footer>
   </main>
   <script src="./piano-session.js?v=2"></script>
   <script>
@@ -701,7 +677,7 @@
       );
     }
     function updateMode() {
-      E("modeMeta").textContent = E("mode").selectedOptions[0].textContent + " · сменить";
+      E("modeMeta").textContent = E("mode").selectedOptions[0].textContent;
     }
     function begin() {
       const old = anchor;
@@ -818,7 +794,8 @@
               ? "Другой фрагмент →"
               : "Новый маршрут →";
     };
-    E("modeMeta").onclick = () => {
+    E("modeMeta").onclick = (event) => {
+      event.preventDefault();
       E("settings").open = !E("settings").open;
       if (E("settings").open) E("mode").focus();
     };

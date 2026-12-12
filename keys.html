@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Тональности · Музыкальные тренажёры</title>
     <link rel="stylesheet" href="./trainer.css?v=1" />
-    <link rel="stylesheet" href="./header.css?v=1" />
+    <link rel="stylesheet" href="./header.css?v=3" />
     <style>
       * {
         box-sizing: border-box;
@@ -24,7 +24,6 @@
       main {
         max-width: 760px;
         margin: auto;
-        padding: 28px 16px 60px;
       }
       a {
         color: #56349a;
@@ -184,7 +183,6 @@
       }
       main {
         max-width: 850px;
-        padding: 24px 16px;
       }
       h1 {
         font-size: 26px;
@@ -292,6 +290,7 @@
       /* Shared spacing for the task, keyboard and reference panel. */
       main {
         display: grid;
+        --edge-gap: 0px;
         gap: 12px;
       }
       main > section,
@@ -399,7 +398,6 @@
       main {
         width: 100%;
         grid-template-columns: minmax(0, 1fr);
-        padding-inline: clamp(10px, 2vw, 24px);
       }
       main > * {
         min-width: 0;
@@ -537,12 +535,6 @@
       }
       main {
         position: relative;
-        padding-top: 26px;
-      }
-      .app-header #summary {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
       }
       @media (min-width: 1000px) {
         main {
@@ -868,7 +860,6 @@
         display: none !important;
       } /* Compact layout v1.30 */
       main {
-        padding-top: 12px;
         gap: 8px;
       }
       .progress-track {
@@ -961,8 +952,7 @@
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: none;
           grid-auto-rows: auto;
-          gap: 12px;
-          padding: 20px 24px 32px;
+          gap: 8px;
         }
         main > .task,
         main > #piano,
@@ -1123,7 +1113,7 @@
     </style>
   </head>
   <body>
-    <main>
+    <main class="trainer">
       <header class="app-header">
         <a class="home-back" href="./" aria-label="Все тренажёры" title="Все тренажёры"
           ><svg
@@ -1140,8 +1130,9 @@
         ></a>
         <h1>🎹 Тональности</h1>
         <details class="compact-settings" id="settings">
-          <summary aria-label="Настройки" title="Настройки">
-            <span aria-hidden="true">⚙</span>
+          <summary aria-label="Настройки" aria-describedby="summary" title="Настройки">
+            <span class="header-meta" id="summary"><span id="modeName"></span><span class="mode-range"> · до <span id="rangeLimit"></span><span class="range-unit"> знаков</span></span></span>
+            <span class="settings-icon" aria-hidden="true">⚙</span>
           </summary>
           <div class="settings-body">
             <strong>Вариант упражнения</strong>
@@ -1161,7 +1152,6 @@
             <button type="button" id="autoSound">Автоозвучивание: вкл.</button>
           </div>
         </details>
-        <small class="header-meta" id="summary"></small>
       </header>
 
       <section class="task">
@@ -1275,7 +1265,7 @@
           >.
         </p>
       </details>
-      <small style="grid-column: 1/-1; text-align: center">Тренажёр · v1.45</small>
+      <footer class="trainer-footer">Тренажёр · v1.47</footer>
     </main>
     <script src="./piano-session.js?v=2"></script>
     <script>
@@ -1468,7 +1458,9 @@
           };
           kg.append(b);
         });
-        el("summary").textContent = modes[mode + 1] + " · до " + limit + " знаков";
+        el("modeName").textContent = modes[mode + 1];
+        el("rangeLimit").textContent = limit;
+        el("summary").title = el("summary").textContent;
       }
 
       function shuffled(items) {
