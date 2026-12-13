@@ -1,0 +1,28 @@
+name: Course checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check JavaScript and run Node tests
+        run: |
+          for file in *.js; do node --check "$file"; done
+          node --test
+      - name: Install browser test tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install playwright==1.56.0
+          "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps --only-shell chromium
+      - name: Check mobile and desktop exercises
+        run: '"$RUNNER_TEMP/venv/bin/python" tests/browser.py'

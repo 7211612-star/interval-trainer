@@ -146,8 +146,9 @@
           >Open Music Theory · Неаккордовые звуки</a
         >
       </details>
-      <footer class="trainer-footer">Тренажёр · v1.4</footer>
+      <footer class="trainer-footer">Тренажёр · v1.5</footer>
     </main>
+    <script src="./progress.js?v=1"></script>
     <script src="./piano-session.js?v=2"></script>
     <script>
       const $ = (id) => document.getElementById(id);
@@ -305,20 +306,11 @@
       function save() {
         const values = {};
         for (const input of $("fields").querySelectorAll("input:checked")) values[input.name] = input.value;
-        try {
-          localStorage.setItem(
-            "pianoHarmony-" + lesson,
-            JSON.stringify({ current, changed, selected, solved, values }),
-          );
-          localStorage.setItem("pianoHarmonyLesson", lesson);
-        } catch {}
+        writeProgress("pianoHarmony-" + lesson, { current, changed, selected, solved, values });
+        writeSetting("pianoHarmonyLesson", lesson);
       }
       function openLesson(type) {
-        let saved;
-        try {
-          saved = JSON.parse(localStorage.getItem("pianoHarmony-" + type));
-        } catch {}
-        newRound(type, saved);
+        newRound(type, readProgress("pianoHarmony-" + type));
       }
       $("fields").onchange = save;
       function showScore() {
@@ -502,10 +494,7 @@
       $("melody").onclick = () => openLesson("melody");
       $("bass").onclick = () => openLesson("bass");
       $("next").onclick = () => newRound(lesson);
-      let initialLesson;
-      try {
-        initialLesson = localStorage.getItem("pianoHarmonyLesson");
-      } catch {}
+      const initialLesson = readSetting("pianoHarmonyLesson");
       openLesson(
         location.hash === "#bass"
           ? "bass"

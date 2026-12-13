@@ -1,9 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const vm = require("node:vm");
-const theory = {};
-vm.runInNewContext(fs.readFileSync(require.resolve("../music-theory.js"), "utf8"), theory);
+const theory = require("./scripts.cjs")("music-theory");
 const { lookupKey, scaleForm, pitchesFor, triad, chordName } = theory;
 
 test("All 30 signatures, scale forms, descending melodic minor and triads", () => {
