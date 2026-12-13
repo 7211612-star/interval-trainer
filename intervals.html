@@ -91,7 +91,7 @@
         font-size: 16px;
         background: #fff;
       }
-      button {
+      button:where(:not([data-note])) {
         border: 0;
         background: #7449e8;
         color: white;
@@ -213,7 +213,7 @@
         overflow-y: hidden;
         max-width: 100%;
         -webkit-overflow-scrolling: touch;
-        touch-action: pan-x;
+        touch-action: pan-x pinch-zoom;
         scrollbar-width: thin;
         border-radius: 8px;
       }
@@ -738,9 +738,20 @@
       body,
       button,
       summary,
-      .white,
-      .black {
+      #piano {
         touch-action: manipulation;
+      }
+      #piano button {
+        appearance: none;
+        color: inherit;
+        font-family: inherit;
+        padding-inline: 0;
+        padding-top: 0;
+        -webkit-touch-callout: none;
+      }
+      #piano .black {
+        border: 0;
+        padding: 0;
       }
       .wrap {
         position: relative;
@@ -835,33 +846,7 @@
           </div>
         </div>
         <div class="piano-scroll" id="pianoScroll" aria-label="Прокручиваемая клавиатура">
-          <div class="piano" id="piano">
-            <div class="white" data-note="0">До</div>
-            <div class="white" data-note="2">Ре</div>
-            <div class="white" data-note="4">Ми</div>
-            <div class="white" data-note="5">Фа</div>
-            <div class="white" data-note="7">Соль</div>
-            <div class="white" data-note="9">Ля</div>
-            <div class="white" data-note="11">Си</div>
-            <div class="white" data-note="12">До</div>
-            <div class="white hit" data-note="14">Ре</div>
-            <div class="white" data-note="16">Ми</div>
-            <div class="white" data-note="17">Фа</div>
-            <div class="white" data-note="19">Соль</div>
-            <div class="white" data-note="21">Ля</div>
-            <div class="white" data-note="23">Си</div>
-            <div class="white" data-note="24">До</div>
-            <div class="black" data-note="1" style="left: 6.666666666666667%"></div>
-            <div class="black" data-note="3" style="left: 13.333333333333334%"></div>
-            <div class="black" data-note="6" style="left: 26.666666666666668%"></div>
-            <div class="black hit" data-note="8" style="left: 33.33333333333333%"></div>
-            <div class="black" data-note="10" style="left: 40%"></div>
-            <div class="black" data-note="13" style="left: 53.333333333333336%"></div>
-            <div class="black" data-note="15" style="left: 60%"></div>
-            <div class="black" data-note="18" style="left: 73.33333333333333%"></div>
-            <div class="black" data-note="20" style="left: 80%"></div>
-            <div class="black" data-note="22" style="left: 86.66666666666667%"></div>
-          </div>
+          <div class="piano" id="piano"></div>
         </div>
       </section>
       <section class="card answer-card">
@@ -899,7 +884,7 @@
         <button type="button" id="quizNext" hidden>Следующий вопрос</button>
         <div id="quizFeedback" role="status" aria-atomic="true"></div>
       </section>
-      <footer class="trainer-footer">Тренажёр · v1.38</footer>
+      <footer class="trainer-footer">Тренажёр · v1.39</footer>
     </main>
     <script src="./piano-session.js?v=2"></script>
     <script>
@@ -1121,7 +1106,7 @@
             shown && (note === q.start || note === q.end)
               ? "hit " + (note === q.start ? "lower" : "upper")
               : "";
-          html += `<div data-note="${note}" class="white ${cls}">${whiteNames[i % 7]}</div>`;
+          html += `<button type="button" data-note="${note}" class="white ${cls}">${whiteNames[i % 7]}</button>`;
         }
         for (let i = 0; i < keyCount - 1; i++)
           if (blackAfter.includes(i % 7)) {
@@ -1130,7 +1115,7 @@
               shown && (note === q.start || note === q.end)
                 ? "hit " + (note === q.start ? "lower" : "upper")
                 : "";
-            html += `<div data-note="${note}" class="black ${cls}" style="left:calc(${i + 1} * var(--white-width,34px))"></div>`;
+            html += `<button type="button" data-note="${note}" aria-label="${names[note % 12]}" class="black ${cls}" style="left:calc(${i + 1} * var(--white-width,34px))"></button>`;
           }
         $("piano").innerHTML = html;
         const scroller = $("pianoScroll");
@@ -1292,15 +1277,15 @@
         }
         render();
       };
-      const session = createPianoSession();
-      // Preload without opening Web Audio before a user gesture.
-      for (const file of pianoFiles) {
-        const link = document.createElement("link");
-        link.rel = "preload";
-        link.as = "fetch";
-        link.crossOrigin = "anonymous";
-        link.href = "./sounds/" + file;
-        document.head.append(link);
+      const lastKeyStarts = new Map();
+      const session = createPianoSession(() => lastKeyStarts.clear());
+
+      // Decode ahead of the first tap without opening the playback device.
+      try {
+        const decoder = new OfflineAudioContext(1, 1, 44100);
+        loadPianoSamples(decoder, pianoFiles.keys()).catch(() => {});
+      } catch {
+        // Browsers without offline decoding load the requested notes on demand.
       }
 
       function playSynthNote(ctx, key, start, duration) {
@@ -1326,6 +1311,7 @@
       }
 
       async function playNotes(notes) {
+        const question = current();
         let ctx;
         try {
           ctx = await session.ready();
@@ -1334,11 +1320,32 @@
         }
         if (!session.owns(ctx)) return;
 
-        const start = ctx.currentTime + 0.01;
         const roots = notes.map(([key]) => pianoRoot(key));
-        // Play the synth immediately while the samples decode.
-        loadPianoSamples(ctx, pianoFiles.keys()).catch(() => {});
-        const useSamples = roots.every((root) => pianoSampleBuffers[root]);
+        const ready = () => roots.every((root) => pianoSampleBuffers[root]);
+        if (!ready()) {
+          // Wait only for this gesture's samples. A stalled request must not play a late note.
+          let timeout;
+          try {
+            await Promise.race([
+              loadPianoSamples(ctx, roots),
+              new Promise((resolve) => { timeout = setTimeout(resolve, 1200); }),
+            ]);
+          } catch {
+            // Use the synth for the entire interval if a sample failed.
+          } finally {
+            clearTimeout(timeout);
+          }
+        }
+        if (!session.owns(ctx) || current() !== question) return;
+        const useSamples = ready();
+        let start = ctx.currentTime + 0.01;
+        if (notes.length === 1) {
+          // Repeated taps waiting on the same download should have distinct attacks.
+          const key = notes[0][0];
+          const previous = lastKeyStarts.get(key);
+          if (previous?.ctx === ctx) start = Math.max(start, previous.start + 0.04);
+          lastKeyStarts.set(key, { ctx, start });
+        }
         notes.forEach(([key, delay, duration], index) => {
           const root = roots[index];
           if (useSamples) {
@@ -1357,11 +1364,36 @@
         const key = e.target.closest("[data-note]");
         if (key) playNote(Number(key.dataset.note));
       }
-      $("piano").addEventListener("pointerdown", (e) => {
+      const keyboard = $("piano");
+      keyboard.addEventListener("pointerdown", (e) => {
         if (e.pointerType === "mouse") playPianoKey(e);
       });
-      $("piano").addEventListener("pointerup", (e) => {
+      keyboard.addEventListener("pointerup", (e) => {
         if (e.pointerType !== "mouse") playPianoKey(e);
+      });
+      // Pointer events already play the note. Suppress Safari's native tap action
+      // only for a single-finger tap, leaving scrolling and pinch gestures alone.
+      let tapStart = null;
+      keyboard.addEventListener("touchstart", (event) => {
+        tapStart = event.touches.length === 1 && event.target.closest("[data-note]")
+          ? event.touches[0] : null;
+      }, { passive: true });
+      keyboard.addEventListener("touchmove", (event) => {
+        if (!tapStart) return;
+        const finger = event.touches[0];
+        if (event.touches.length !== 1 ||
+            Math.hypot(finger.clientX - tapStart.clientX, finger.clientY - tapStart.clientY) > 10) {
+          tapStart = null;
+        }
+      }, { passive: true });
+      keyboard.addEventListener("touchcancel", () => { tapStart = null; });
+      keyboard.addEventListener("touchend", (event) => {
+        if (tapStart && !event.touches.length && event.cancelable) event.preventDefault();
+        tapStart = null;
+      }, { passive: false });
+      keyboard.addEventListener("click", (event) => {
+        // Keyboard and assistive activation have no preceding pointer event.
+        if (event.detail === 0) playPianoKey(event);
       });
       $("playSequential").onclick = () => {
         const q = current();
