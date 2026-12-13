@@ -11,6 +11,31 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def walk_series(page):
+    return page.evaluate("""() => {
+      const path = [];
+      const signature = count;
+      while (round === 0 && path.length < 12) {
+        if (count !== signature) throw Error("Unexpected key change");
+        path.push(step);
+        for (const answer of answers) {
+          const pitches = scaleAnswerPitches(notes, count, melodic);
+          const expected = answer.expected.split(",");
+          answer.group.querySelectorAll("select").forEach((select, i) => {
+            select.value = expected[i];
+            if (step === 2) select.dataset.pitch = pitches[slots().indexOf(select)];
+          });
+          for (const input of answer.group.querySelectorAll("input"))
+            input.checked = input.value === answer.expected;
+        }
+        el("form").requestSubmit();
+        if (!solved) throw Error("Rejected answer at step " + step);
+        el("next").click();
+      }
+      return path;
+    }""")
+
+
 def check_page(page, root, width):
     page.set_viewport_size({"width": width, "height": 840})
 
@@ -41,17 +66,40 @@ def check_page(page, root, width):
     page.reload()
     assert page.evaluate("lesson") == "bass"
 
+    page.evaluate("localStorage.setItem('keysAutoSound', 'off')")
     for section in ("ear", "harmony", "all", "keys"):
         visit("keys.html?section=" + section)
         layout("#keyboard", 22, True)
-        page.evaluate("document.querySelectorAll('#modes button').forEach(b=>b.click())")
-        page.evaluate("document.querySelector('#modes button').click()")
-        assert page.evaluate("document.getElementById('question').textContent")
+        page.click("#settings summary")
+        buttons = page.locator("#modes button")
+        if section == "all":
+            buttons.nth(2).click()
+            assert page.locator('#modes [aria-pressed="true"]').count() == 1
+            buttons.first.click()
+            continue
+        buttons.nth(1).click()
+        if section == "ear":
+            buttons.nth(4).click()
+        elif section == "keys":
+            buttons.nth(2).click()
+        expected = {"keys": [2, 3], "ear": [7, 8], "harmony": [6, 5]}[section]
+        assert page.evaluate("selectedSteps") == expected
+        assert page.locator("#modeName").inner_text().startswith("2 из")
+        page.reload()
+        assert page.evaluate("selectedSteps") == expected
+        assert walk_series(page) == expected
+        page.click("#settings summary")
+        buttons.first.click()
+        assert page.evaluate("selectedSteps.length === config.steps.length")
 
     original = page.evaluate("localStorage.getItem('keysProgressV2-keys')")
     assert original
     visit("keys.html?section=keys&key=C%23m")
-    page.evaluate("document.querySelectorAll('#modes button')[3].click()")
+    page.click("#settings summary")
+    for index in (1, 2, 4, 3):
+        page.locator("#modes button").nth(index).click()
+    assert page.evaluate("selectedSteps") == [2]
+    page.click("#settings summary")
     assert page.evaluate("step===2 && count===4 && minor")
     for spelling in ("C#", "Db"):
         page.locator(f'[data-note="1"] [data-spelling="{spelling}"]').click()
@@ -80,26 +128,7 @@ def check_page(page, root, width):
       }));
     }""")
     visit("keys.html?section=all")
-    path = page.evaluate("""() => {
-      const path = [];
-      while (round === 0 && path.length < 12) {
-        path.push(step);
-        for (const answer of answers) {
-          const pitches = scaleAnswerPitches(notes, count, melodic);
-          const expected = answer.expected.split(",");
-          answer.group.querySelectorAll("select").forEach((select, i) => {
-            select.value = expected[i];
-            if (step === 2) select.dataset.pitch = pitches[slots().indexOf(select)];
-          });
-          for (const input of answer.group.querySelectorAll("input"))
-            input.checked = input.value === answer.expected;
-        }
-        el("form").requestSubmit();
-        if (!solved) throw Error("Rejected answer at step " + step);
-        el("next").click();
-      }
-      return path;
-    }""")
+    path = walk_series(page)
     assert path == [0, 1, 2, 3, 10, 7, 8, 9, 4, 6, 5], path
     print(width, "OK", flush=True)
 

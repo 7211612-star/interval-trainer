@@ -53,3 +53,24 @@ test("Upper tonic and descending melodic minor use the correct register", () => 
   assert.deepEqual(Array.from(e.scaleAnswerPitches(notes, 4, true)),
     [1, 3, 4, 6, 8, 10, 12, 13, 13, 11, 9, 8, 6, 4, 3, 1]);
 });
+
+test("Every nonempty exercise selection follows teaching order and keeps the last step", () => {
+  for (const steps of [[0, 1, 2, 3], [10, 7, 8, 9], [4, 6, 5]]) {
+    for (let mask = 1; mask < 2 ** steps.length; mask++) {
+      const expected = steps.filter((_, i) => mask & (1 << i));
+      let selected = steps;
+      for (const step of steps) {
+        if (!expected.includes(step)) selected = e.toggleExercise(steps, selected, step);
+      }
+      assert.deepEqual(selected, expected);
+      assert.deepEqual(Array.from(e.availableExercises(selected, true)), expected);
+      assert.deepEqual(Array.from(e.availableExercises(selected, false)), expected.filter(v => v !== 9));
+      if (selected.length === 1) assert.equal(e.toggleExercise(steps, selected, selected[0]), selected);
+      for (const step of [...steps].reverse()) {
+        if (!selected.includes(step)) selected = e.toggleExercise(steps, selected, step);
+      }
+      assert.deepEqual(selected, steps);
+      assert.deepEqual(e.toggleExercise(steps, expected, -1), steps);
+    }
+  }
+});

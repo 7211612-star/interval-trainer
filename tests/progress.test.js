@@ -28,3 +28,16 @@ test("Existing progress keys and scale pitches survive a round trip", () => {
   p.writeProgress(id, { ...state, count: 1 });
   assert.equal(read(), null);
 });
+
+test("Restore single, full and custom series from the same storage key", () => {
+  const p = load("progress");
+  const steps = [10, 7, 8, 9];
+  function restore(mode, selectedSteps) {
+    p.localStorage = { getItem: () => JSON.stringify({ step: 7, mode, selectedSteps, count: 0 }) };
+    return p.loadKeysProgress("ear", steps, [0], null, 0);
+  }
+  assert.deepEqual(Array.from(restore(7).selectedSteps), [7]);
+  assert.deepEqual(restore(-1).selectedSteps, steps);
+  assert.deepEqual(restore(-1, [7, 10, 7, 99]).selectedSteps, [10, 7]);
+  assert.equal(restore(-1, [8, 9]), null);
+});

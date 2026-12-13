@@ -94,3 +94,14 @@ function scaleAnswerPitches(notes, count, melodic) {
   const natural = scale(count, true);
   return up.concat(pitchesFor([...natural, natural[0]]).reverse());
 }
+
+// Always follow the teaching order, regardless of the order of taps.
+function toggleExercise(steps, selected, value) {
+  if (value === -1) return selected.length === steps.length ? selected : steps;
+  if (selected.length === 1 && selected[0] === value) return selected;
+  return steps.filter(step => step === value ? !selected.includes(step) : selected.includes(step));
+}
+
+function availableExercises(selected, minor) {
+  return selected.filter(step => step !== 9 || minor);
+}

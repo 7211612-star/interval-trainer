@@ -37,6 +37,11 @@ function loadKeysProgress(key, steps, kinds, fixedKey, chordCount) {
       !steps.includes(saved.step) || (saved.mode !== -1 && !steps.includes(saved.mode)) ||
       (saved.step === 9 && !saved.minor)) return null;
 
+  // Legacy sessions contain only mode (-1 for a complete series).
+  saved.selectedSteps = saved.mode !== -1 ? [saved.mode]
+    : Array.isArray(saved.selectedSteps) ? steps.filter(step => saved.selectedSteps.includes(step)) : steps;
+  if (!saved.selectedSteps.includes(saved.step)) return null;
+
   const matchesKey = (count, minor) => !fixedKey || (count === fixedKey.count && minor === fixedKey.minor);
   if (!matchesKey(saved.count, saved.minor)) return null;
   saved.deck = Array.isArray(saved.deck) ? saved.deck.filter(card =>
