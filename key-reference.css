@@ -158,12 +158,13 @@ small {
 #keyboard .marked {
   background: #d9caff;
 }
-#keyboard .black.marked {
+#keyboard :where(.black).marked {
   background: #7351b8;
 }
 #keyboard .playing {
-  background: #9964ff;
-  color: white;
+  background: #ff923d;
+  color: #281408;
+  box-shadow: inset 0 -4px 0 #af390d;
 }
 #staff .playing {
   fill: #e05424;
