@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Разбор тональности</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./trainer.css?v=1" />
+    <link rel="stylesheet" href="./header.css?v=3" />
+    <link rel="stylesheet" href="./key-reference.css?v=1" />
+  </head>
+  <body>
+    <main class="trainer">
+      <header class="app-header">
+        <a class="home-back" id="back" href="./keys.html?section=keys" aria-label="Вернуться к заданию">←</a>
+        <h1>Разбор тональности</h1>
+        <a id="practice" href="./keys.html?section=keys">Тренировка</a>
+      </header>
+      <section>
+        <div class="row">
+          <select id="key" aria-label="Тональность"></select>
+          <button id="stop" aria-label="Остановить звук">■ Стоп</button>
+        </div>
+        <p id="signature"></p>
+        <p id="relatives"></p>
+        <div id="forms" class="row"></div>
+        <p id="alterations"></p>
+        <div id="staff"></div>
+        <div id="degrees"></div>
+        <p class="legend"><b>● I, III, V и VIII</b> — устойчивые звуки</p>
+        <div id="keyboard" class="piano" aria-label="Клавиатура"></div>
+        <div class="row"><button id="up">▶︎ Гамма ↑</button><button id="down">▶︎ Гамма ↓</button></div>
+        <output id="status" aria-live="polite"></output>
+      </section>
+      <section>
+        <div class="row">
+          <h2>Трезвучия</h2>
+          <label><input id="arp" type="checkbox" /> Арпеджио</label>
+        </div>
+        <div id="triads"></div>
+      </section>
+      <details id="song">
+        <summary>Аккорды песни · <span id="songKey"></span></summary>
+        <p>
+          «Знаешь ли ты» · МакSим. В примере звучат трезвучия натурального лада. Переключение вида гаммы выше
+          не меняет песню.
+        </p>
+        <div id="parts"></div>
+        <div class="row">
+          <button id="lower">− тон</button><button id="higher">+ тон</button>
+          <button id="example">Сброс к C♯m</button>
+        </div>
+        <p id="shiftInfo" aria-live="polite"></p>
+        <p>Нажми на аккорд, чтобы услышать его. Правки строк действуют до перезагрузки страницы.</p>
+      </details>
+      <details>
+        <summary>Главные и параллельные трезвучия</summary>
+        <p>Верхний ряд — натуральный лад. Под каждым аккордом — тоника параллельной ему тональности.</p>
+        <div id="families"></div>
+        <p id="extra"></p>
+      </details>
+      <details>
+        <summary>Доминантсептаккорд и обращения</summary>
+        <p id="dominantInfo"></p>
+        <div id="dominant"></div>
+      </details>
+      <details>
+        <summary>Разрешения ступеней</summary>
+        <p>Примеры мелодических ходов к устойчивым звукам. Выбор зависит от мелодии и гармонии.</p>
+        <div id="resolutions"></div>
+      </details>
+      <footer class="trainer-footer">Разбор тональности · v1.0</footer>
+    </main>
+    <script src="./music-theory.js?v=1"></script>
+    <script src="./staff.js?v=1"></script>
+    <script src="./piano-session.js?v=2"></script>
+    <script src="./key-reference.js?v=1"></script>
+  </body>
+</html>
