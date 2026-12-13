@@ -1281,10 +1281,11 @@
           >.
         </p>
       </details>
-      <footer class="trainer-footer">Тренажёр · v1.48</footer>
+      <footer class="trainer-footer">Тренажёр · v1.49</footer>
     </main>
     <script src="./music-theory.js?v=1"></script>
     <script src="./staff.js?v=1"></script>
+    <script src="./progress.js?v=1"></script>
     <script src="./piano-session.js?v=2"></script>
     <script>
       const el = (id) => document.getElementById(id);
@@ -1320,24 +1321,8 @@
           "</svg>"
         );
       }
-      // Keep the current exercise usable when browser storage is blocked or full.
-      function readSetting(key) {
-        try {
-          return localStorage.getItem(key);
-        } catch {
-          return null;
-        }
-      }
-      function writeSetting(key, value) {
-        try {
-          localStorage.setItem(key, value);
-        } catch {}
-      }
       const kindNames = ["Натуральный", "Гармонический", "Мелодический"];
-      let kinds;
-      try {
-        kinds = JSON.parse(readSetting("keysMinorKinds"));
-      } catch {}
+      let kinds = readProgress("keysMinorKinds");
       if (!Array.isArray(kinds) || !kinds.some((k) => [0, 1, 2].includes(k))) kinds = [0, 1, 2];
       kinds = kinds.filter((k) => [0, 1, 2].includes(k));
       let melodic = false;
@@ -1368,7 +1353,7 @@
       const config = sectionConfig[section];
       const params = new URLSearchParams(location.search);
       const fixedKey = section === "keys" ? lookupKey(params.get("key")) : null;
-      const progressKey = "keysProgressV2-" + section + (fixedKey ? "-" + fixedKey.value : "");
+      const progressKey = keysProgressKey(section, fixedKey);
       if (section === "keys") {
         el("keyChoice").hidden = false;
         const select = el("practiceKey");
@@ -1458,7 +1443,7 @@
           b.onclick = () => {
             if (kinds.includes(k) && kinds.length === 1) return;
             kinds = kinds.includes(k) ? kinds.filter((x) => x !== k) : [...kinds, k];
-            writeSetting("keysMinorKinds", JSON.stringify(kinds));
+            writeProgress("keysMinorKinds", kinds);
             deck = [];
             round = 0;
             settings();
@@ -2201,32 +2186,23 @@
         questionDegree = null,
         restoring = false;
       function saveProgress() {
-        try {
-          writeSetting(
-            progressKey,
-            JSON.stringify({
-              round,
-              step,
-              count,
-              minor,
-              harmonic,
-              melodic,
-              deck,
-              mode,
-              limit,
-              questionDegree,
-              seriesMinorKind,
-              kinshipVersion: 1,
-              chordIndex: section === "keys" ? chordIndex : undefined,
-              solved,
-              values: [...el("fields").querySelectorAll("input:checked,select")].map((x) => ({
-                name: x.name,
-                value: x.value,
-                pitch: step === 2 && x.value ? x.dataset.pitch : undefined,
-              })),
-            }),
-          );
-        } catch {}
+        writeProgress(progressKey, {
+          round,
+          step,
+          count,
+          minor,
+          harmonic,
+          melodic,
+          deck,
+          mode,
+          limit,
+          questionDegree,
+          seriesMinorKind,
+          kinshipVersion: 1,
+          chordIndex: section === "keys" ? chordIndex : undefined,
+          solved,
+          values: collectAnswers(el("fields"), step),
+        });
       }
       function seriesSteps() {
         return config.steps.filter((v) => v !== 9 || minor);
@@ -2569,10 +2545,7 @@
       };
       el("form").addEventListener("change", saveProgress);
       el("fields").addEventListener("click", () => setTimeout(saveProgress, 0));
-      let saved;
-      try {
-        saved = JSON.parse(readSetting(progressKey));
-      } catch {}
+      let saved = loadKeysProgress(progressKey, config.steps, kinds, fixedKey, section === "keys" ? chordCount() : 0);
       if (section === "keys" && new URLSearchParams(location.search).get("restart") === "1") {
         // Start a fresh deck while retaining the selected exercise and key range.
         mode = config.steps.includes(saved?.mode) ? saved.mode : -1;
@@ -2582,55 +2555,21 @@
         url.searchParams.delete("restart");
         history.replaceState(null, "", url);
       }
-      if (
-        saved &&
-        Number.isInteger(saved.count) &&
-        Math.abs(saved.count) <= 7 &&
-        Number.isInteger(saved.step) &&
-        config.steps.includes(saved.step) &&
-        (saved.mode === -1 || config.steps.includes(saved.mode)) &&
-        (saved.step !== 9 || saved.minor)
-      ) {
+      if (saved) {
         ({ round, step, count, minor, harmonic, melodic, deck, mode, limit } = saved);
         melodic = !!melodic;
-        deck = (deck || []).filter((c) => !c[1] || kinds.includes(c[3] ? 2 : c[2] ? 1 : 0));
         notes = currentScale();
         restoreDegree = saved.questionDegree;
         seriesMinorKind = saved.seriesMinorKind ?? null;
         restoring = true;
-        if (isRelation()) {
-          if (
-            saved.kinshipVersion === 1 &&
-            Number.isInteger(saved.chordIndex) &&
-            saved.chordIndex >= 0 &&
-            saved.chordIndex < chordCount()
-          )
-            chordIndex = saved.chordIndex;
-          else {
-            saved.values = [];
-            saved.solved = false;
-          }
-        }
+        if (isRelation()) chordIndex = saved.chordIndex;
       }
       settings();
       initKeyboard();
       displaySettings();
       if (restoring) {
         render();
-        const selects = [...el("fields").querySelectorAll("select")];
-        let i = 0;
-        for (const v of saved.values || []) {
-          if (v.name) {
-            const input = [...el("fields").querySelectorAll("input")].find(
-              (x) => x.name === v.name && x.value === v.value,
-            );
-            if (input) input.checked = true;
-          } else if (selects[i]) {
-            const select = selects[i++];
-            select.value = v.value;
-            if (step === 2 && v.value && v.pitch != null) select.dataset.pitch = v.pitch;
-          }
-        }
+        restoreAnswers(el("fields"), saved);
         if (step === 2 && saved.solved && slots().every((s) => s.dataset.pitch === undefined)) {
           // Completed rounds from v1.34 only stored spellings.
           const pitches = scaleAnswerPitches();

@@ -884,8 +884,9 @@
         <button type="button" id="quizNext" hidden>Следующий вопрос</button>
         <div id="quizFeedback" role="status" aria-atomic="true"></div>
       </section>
-      <footer class="trainer-footer">Тренажёр · v1.39</footer>
+      <footer class="trainer-footer">Тренажёр · v1.40</footer>
     </main>
+    <script src="./progress.js?v=1"></script>
     <script src="./piano-session.js?v=2"></script>
     <script>
       const names = ["До", "До♯", "Ре", "Ре♯", "Ми", "Фа", "Фа♯", "Соль", "Соль♯", "Ля", "Ля♯", "Си"];
@@ -1061,16 +1062,12 @@
           ? Math.max(1, ($("pianoScroll").clientWidth / 22) * desktopZoom)
           : keyWidth;
       }
-      try {
-        const stored = Number(localStorage.getItem("intervalKeyWidth"));
-        if (Number.isFinite(stored) && stored >= minKeyWidth && stored <= maxKeyWidth) keyWidth = stored;
-      } catch (e) {}
+      const stored = Number(readSetting("intervalKeyWidth"));
+      if (Number.isFinite(stored) && stored >= minKeyWidth && stored <= maxKeyWidth) keyWidth = stored;
       function setKeyWidth(width) {
         keyWidth = Math.max(minKeyWidth, Math.min(maxKeyWidth, width));
         updateZoom();
-        try {
-          localStorage.setItem("intervalKeyWidth", String(keyWidth));
-        } catch (e) {}
+        writeSetting("intervalKeyWidth", String(keyWidth));
         piano();
       }
       function updateZoom() {
@@ -1578,19 +1575,15 @@
             .join(" · ") + ($("doubleAccidentals").value === "on" ? " · 𝄪𝄫" : "");
       }
       for (const id of ["trainingMode", "difficulty", "doubleAccidentals"]) {
-        try {
-          const saved = localStorage.getItem("interval-setting-" + id);
-          if (Array.from($(id).options).some((o) => o.value === saved)) $(id).value = saved;
-        } catch (e) {}
+        const saved = readSetting("interval-setting-" + id);
+        if (Array.from($(id).options).some((o) => o.value === saved)) $(id).value = saved;
       }
       document.querySelectorAll(".settings-options button").forEach((btn) =>
         btn.addEventListener("click", () => {
           const id = btn.parentElement.dataset.setting;
           if ($(id).value === btn.dataset.value) return;
           $(id).value = btn.dataset.value;
-          try {
-            localStorage.setItem("interval-setting-" + id, btn.dataset.value);
-          } catch (e) {}
+          writeSetting("interval-setting-" + id, btn.dataset.value);
           syncSettings();
           changeMode();
         }),
