@@ -115,19 +115,12 @@ function buildKeyboard(high) {
   const board = get("keyboard");
   const count = high > 29 ? 21 : high > 24 ? 18 : 15;
   if (board.childElementCount && board.style.getPropertyValue("--key-count") === String(count)) return;
-  board.replaceChildren();
-  board.style.setProperty("--key-count", count);
-  let whiteCount = 0;
-  for (let pitch = 0; whiteCount < count; pitch++) {
-    const name = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][pitch % 12];
-    const black = [1, 3, 6, 8, 10].includes(pitch % 12);
-    const button = control(board, black ? "" : noteName(name), () => play([[pitch]]));
-    button.dataset.pitch = pitch;
-    button.className = black ? "black" : "white";
-    button.setAttribute("aria-label", noteName(name));
-    if (black) button.style.left = (100 * whiteCount) / count + "%";
-    else whiteCount++;
-  }
+  renderKeyboard(board, {
+    whiteCount: count,
+    label: noteName,
+    onPress: pitch => play([[pitch]]),
+    decorate: (node, key) => { node.dataset.pitch = key.pitch; },
+  });
 }
 
 function showScale(down = false) {

@@ -27,7 +27,7 @@ def check_page(page, root, width):
 
     visit("intervals.html")
     layout("#piano", 22)
-    page.evaluate("window.hits=[]; playNote=n=>hits.push(n); void 0")
+    page.evaluate("window.hits=[]; playNotes=notes=>hits.push(notes[0][0]); void 0")
     for pitch in [0, 1, 1]:
         page.locator(f'#piano [data-note="{pitch}"]').tap(position={"x": 6, "y": 10})
     assert page.evaluate("hits") == [0, 1, 1], page.evaluate("hits")
