@@ -88,3 +88,35 @@ function chordName(chord) {
   const suffix = fifth - base === 6 ? "dim" : fifth - base === 8 ? "aug" : third - base === 3 ? "m" : "";
   return symbol(chord[0]) + suffix;
 }
+
+// The teacher's scheme always starts with the natural form.
+function relatedTriads(count, minor) {
+  const natural = scale(count, minor);
+  const relatives = minor ? [2, 5, 6] : [5, 1, 2];
+  return [0, 3, 4, ...relatives].map(degree => ({ degree, chord: triad(degree, natural) }));
+}
+
+function harmonicTriad(count, minor) {
+  return triad(minor ? 4 : 3, scaleForm(count, minor, 1));
+}
+
+function dominantSeventh(count, minor) {
+  const notes = scaleForm(count, minor, minor ? 1 : 0);
+  return [4, 6, 1, 3].map(i => notes[i]);
+}
+
+function resolveDominant(pitches, inversion, minor) {
+  // Voice order from root position: V, VII, II, IV.
+  const shifts = [inversion === 0 ? -7 : 0, 1, -2, minor ? -2 : -1];
+  return pitches.map((pitch, i) => pitch + shifts[(inversion + i) % 4]);
+}
+
+// Zero-based degrees, including the upper tonic at index 7.
+const degreeResolutions = { 1: [0, 2], 3: [2], 5: [4], 6: [7] };
+
+function degreeMotion(notes, from, to) {
+  const scaleNotes = [...notes, notes[0]];
+  const pitches = pitchesFor(scaleNotes);
+  const path = to === undefined ? [from] : [from, to];
+  return { notes: path.map(i => scaleNotes[i]), pitches: path.map(i => pitches[i]) };
+}

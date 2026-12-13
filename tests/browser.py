@@ -70,6 +70,37 @@ def check_page(page, root, width):
     assert page.locator("#keyboard .marked").count() == 8
     page.click("#back")
     assert page.evaluate("step===2 && count===4 && minor")
+    # Walk the full series with a reproducible melodic minor and verify that
+    # every generated answer can be entered, checked and followed by the next.
+    page.evaluate("""() => {
+      localStorage.setItem('keysAutoSound', 'off');
+      localStorage.setItem('keysProgressV2-all', JSON.stringify({
+        count: 4, minor: true, harmonic: false, melodic: true, mode: -1,
+        step: 0, round: 0, limit: 7, deck: [], values: [], solved: false
+      }));
+    }""")
+    visit("keys.html?section=all")
+    path = page.evaluate("""() => {
+      const path = [];
+      while (round === 0 && path.length < 12) {
+        path.push(step);
+        for (const answer of answers) {
+          const pitches = scaleAnswerPitches(notes, count, melodic);
+          const expected = answer.expected.split(",");
+          answer.group.querySelectorAll("select").forEach((select, i) => {
+            select.value = expected[i];
+            if (step === 2) select.dataset.pitch = pitches[slots().indexOf(select)];
+          });
+          for (const input of answer.group.querySelectorAll("input"))
+            input.checked = input.value === answer.expected;
+        }
+        el("form").requestSubmit();
+        if (!solved) throw Error("Rejected answer at step " + step);
+        el("next").click();
+      }
+      return path;
+    }""")
+    assert path == [0, 1, 2, 3, 10, 7, 8, 9, 4, 6, 5], path
     print(width, "OK", flush=True)
 
 

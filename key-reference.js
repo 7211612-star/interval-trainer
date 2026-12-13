@@ -186,16 +186,13 @@ function showChords() {
     notes.textContent = spell(chord);
     button.append(degree, label, notes);
   });
-  const natural = scale(key.count, key.minor);
   const family = get("families");
   family.replaceChildren();
-  const relatives = key.minor ? [2, 5, 6] : [5, 1, 2];
-  [0, 3, 4, ...relatives].forEach((degree, i) => {
-    const chord = triad(degree, natural);
+  relatedTriads(key.count, key.minor).forEach(({degree, chord}, i) => {
     const button = control(family, chordName(chord), () => playChord(chord));
     caption(button, degrees[degree] + (i < 3 ? " · " + (key.minor ? "tsd" : "TSD")[i] : ""));
   });
-  const altered = triad(key.minor ? 4 : 3, scaleForm(key.count, key.minor, 1));
+  const altered = harmonicTriad(key.count, key.minor);
   get("extra").replaceChildren();
   control(get("extra"), (key.minor ? "D" : "s") + " · " + chordName(altered) + " · " + spell(altered), () =>
     playChord(altered),
@@ -205,7 +202,7 @@ function showChords() {
 
 function showDominant() {
   const source = scaleForm(key.count, key.minor, key.minor ? 1 : 0);
-  const seventh = [4, 6, 1, 3].map((i) => source[i]);
+  const seventh = dominantSeventh(key.count, key.minor);
   get("dominantInfo").textContent =
     symbol(source[4]) +
     "7 · V, VII, II, IV. " +
@@ -229,11 +226,7 @@ function showDominant() {
       (i === 3 ? "/" + symbol(source[2]) : "");
     const button = control(list, description, () => {
       const pitches = showNotes(chord, false, false, i === 0 && pitchClass(bass) < 7 ? 12 : 0);
-      const resolved = pitches.map((p, j) => {
-        const degree = (i + j) % 4;
-        if (degree === 0) return i === 0 ? p - 7 : p;
-        return p + [0, 1, -2, key.minor ? -2 : -1][degree];
-      });
+      const resolved = resolveDominant(pitches, i, key.minor);
       play([pitches, [...new Set(resolved)]], 1);
     });
     caption(button, spell(chord));
@@ -245,21 +238,18 @@ function showResolutions() {
   list.replaceChildren();
   const notes = octave(tones);
   const pitches = pitchesFor(notes);
-  for (const [a, b] of [
-    [1, 0],
-    [1, 2],
-    [3, 2],
-    [5, 4],
-    [6, 7],
-  ]) {
-    control(
-      list,
-      degrees[a] + " → " + degrees[b] + " · " + noteName(notes[a]) + " → " + noteName(notes[b]),
-      () => {
-        showScale();
-        play([[pitches[a]], [pitches[b]]]);
-      },
-    );
+  for (const [from, targets] of Object.entries(degreeResolutions)) {
+    const a = Number(from);
+    for (const b of targets) {
+      control(
+        list,
+        degrees[a] + " → " + degrees[b] + " · " + noteName(notes[a]) + " → " + noteName(notes[b]),
+        () => {
+          showScale();
+          play([[pitches[a]], [pitches[b]]]);
+        },
+      );
+    }
   }
 }
 
@@ -273,7 +263,7 @@ function exampleParts() {
 let parts = exampleParts();
 function partChord(item) {
   const scaleNotes = scaleForm(key.count, key.minor, item.kind);
-  return item.seventh ? [4, 6, 1, 3].map((i) => scaleNotes[i]) : triad(item.degree, scaleNotes);
+  return item.seventh ? dominantSeventh(key.count, key.minor) : triad(item.degree, scaleNotes);
 }
 function partName(item) {
   const chord = partChord(item);

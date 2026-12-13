@@ -1281,9 +1281,10 @@
           >.
         </p>
       </details>
-      <footer class="trainer-footer">Тренажёр · v1.50</footer>
+      <footer class="trainer-footer">Тренажёр · v1.51</footer>
     </main>
-    <script src="./music-theory.js?v=1"></script>
+    <script src="./music-theory.js?v=2"></script>
+    <script src="./exercises.js?v=1"></script>
     <script src="./staff.js?v=1"></script>
     <script src="./progress.js?v=1"></script>
     <script src="./keyboard.js?v=1"></script>
@@ -1343,12 +1344,6 @@
         harmonic,
         notes,
         answers = [];
-      const sectionConfig = {
-        keys: { title: "Тональности и гаммы", steps: [0, 1, 2, 3] },
-        ear: { title: "Ладовый слух", steps: [10, 7, 8, 9] },
-        harmony: { title: "Аккорды и гармония", steps: [4, 6, 5] },
-        all: { title: "Комплексная тренировка", steps: [0, 1, 2, 3, 10, 7, 8, 9, 4, 6, 5] },
-      };
       const requestedSection = new URLSearchParams(location.search).get("section");
       const section = Object.hasOwn(sectionConfig, requestedSection) ? requestedSection : "keys";
       const config = sectionConfig[section];
@@ -1457,14 +1452,6 @@
         el("summary").title = fixedKey ? el("modeName").textContent : el("summary").textContent;
       }
 
-      function shuffled(items) {
-        const copy = [...items];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      }
       let chordIndex = 0;
       const isRelation = () => section === "keys" && step === 1;
       const chordCount = () => (el("parallelKeys").checked ? 7 : 4);
@@ -1490,42 +1477,7 @@
             mode === 1 && chordIndex === chordCount() - 1 ? (fixedKey ? "Повторить круг →" : "Следующая тональность →") : "Дальше →";
       }
       function chordTask(index = chordIndex) {
-        const natural = scale(count, minor);
-        if (index === chordCount() - 1) {
-          const altered = scaleForm(count, minor, 1);
-          const chord = triad(minor ? 4 : 3, altered);
-          return {
-            prompt: minor
-              ? "Гармонический минор · повысь VII ступень и построй доминанту"
-              : "Гармонический мажор · понизь VI ступень и построй субдоминанту",
-            notes: chord,
-            key: keyName(chord[0], !minor),
-            feedback: (minor ? "D₅₃" : "s₅₃") + " · " + keyName(chord[0], !minor),
-          };
-        }
-        const i = index % 3,
-          base = triad([0, 3, 4][i], natural);
-        const baseMinor = (pitchClass(base[1]) - pitchClass(base[0]) + 12) % 12 === 3;
-        const fn = ["Тоника", "Субдоминанта", "Доминанта"][i],
-          symbol = ["T", "S", "D"][i];
-        const label = (baseMinor ? symbol.toLowerCase() : symbol) + "₅₃";
-        if (index < 3)
-          return {
-            key: keyName(base[0], baseMinor),
-            prompt: "Построй трезвучие · " + fn,
-            notes: base,
-            feedback: label + " · " + keyName(base[0], baseMinor),
-          };
-        const root = transposeSpelled(base[0], baseMinor ? 2 : -2, baseMinor ? 3 : -3);
-        const target = [root, transposeSpelled(root, 2, baseMinor ? 4 : 3), transposeSpelled(root, 4, 7)];
-        return {
-          key: keyName(root, !baseMinor),
-          prompt:
-            "Построй тоническое трезвучие параллельной тональности к " +
-            ["тонике", "субдоминанте", "доминанте"][i],
-          notes: target,
-          feedback: label + " · " + keyName(base[0], baseMinor) + " → " + keyName(root, !baseMinor),
-        };
+        return kinshipTask(count, minor, index, chordCount());
       }
       function drawKinshipMap() {
         const host = el("kinshipMap");
@@ -1556,26 +1508,11 @@
         const m = step === 0 ? minor : !minor;
         return { root: scale(count, m)[0], minor: m };
       }
-      function makeDeck(limit) {
-        const cards = [];
-        if (fixedKey) {
-          if (!fixedKey.minor) return [[fixedKey.count, false, false, false]];
-          return shuffled(kinds.map(k => [fixedKey.count, true, k === 1, k === 2]));
-        }
-        for (let signs = -limit; signs <= limit; signs++) {
-          if (mode !== 9) cards.push([signs, false, false, false]);
-          for (const k of kinds) cards.push([signs, true, k === 1, k === 2]);
-        }
-        return shuffled(cards);
-      }
       function begin() {
         seriesMinorKind = null;
         chordIndex = 0;
-        if (!deck.length) deck = makeDeck(limit);
-        // Prefer a new signature whenever the remaining cards allow it.
-        let i = deck.findIndex((card) => card[0] !== count);
-        if (i < 0) i = 0;
-        [count, minor, harmonic, melodic = false] = deck.splice(i, 1)[0];
+        if (!deck.length) deck = makeDeck({ limit, fixedKey, kinds, mode });
+        [count, minor, harmonic, melodic = false] = takeCard(deck, count);
         notes = currentScale();
         step = mode < 0 ? seriesSteps()[0] : mode;
         render();
@@ -1858,7 +1795,7 @@
           return;
         }
         if (step === 5) {
-          drawKeys([4, 6, 1, 3].map((d) => dominantNotes()[d]));
+          drawKeys(dominantSeventh(count, minor));
           return;
         }
         if (step === 6 || step === 7 || step === 8 || step === 9 || step === 10) return;
@@ -1874,11 +1811,6 @@
           bar.append(button);
         });
         bar.firstElementChild.click();
-      }
-      function dominantNotes() {
-        const n = [...notes];
-        if (minor && !harmonic && !melodic) n[6] = raised(n[6]);
-        return n;
       }
       function noteFields(label, expected) {
         const group = document.createElement("fieldset");
@@ -1958,10 +1890,8 @@
         );
       }
       function resolutionPitches() {
-        const p = pitchesFor(notes);
-        const d = notes.indexOf(resolution[1]);
-        const end = d === 0 && targetDegree === 6 ? p[0] + 12 : p[d];
-        return [p[targetDegree], end];
+        const to = degreeResolutions[questionDegree].find(d => notes[d % 7] === resolution[1]);
+        return degreeMotion(notes, questionDegree, to).pitches;
       }
       function playResolution() {
         const pitches = resolutionPitches();
@@ -2016,7 +1946,6 @@
         el("voicings").append(row);
       }
       let earOrder = [],
-        targetDegree = 0,
         resolution = [];
       const romans = ["I", "II", "III", "IV", "V", "VI", "VII"];
       function questionPlay(label, fn) {
@@ -2034,9 +1963,6 @@
         b.textContent = "▶ " + label;
         b.onclick = fn;
         el("voicings").append(b);
-      }
-      function scaleGroups(n = notes) {
-        return [...n, n[0]].map((x, i) => [x]);
       }
       function playScale(desc = false, visual = true) {
         if (visual && el("zoomAuto").dataset.enabled === "true") fitScale();
@@ -2211,6 +2137,7 @@
           el("reference").href = "./key-reference.html?" + query;
         }
         const key = keyName(notes[0], minor);
+        questionDegree = exerciseDegree(step, restoreDegree);
         if (isRelation()) {
           const task = chordTask();
           const form =
@@ -2219,13 +2146,11 @@
           updateChordProgress();
           noteFields("Сыграй три ноты от основного тона", task.notes);
         } else if (step < 2) {
-          const target = step === 0 ? minor : !minor;
           el("question").textContent =
             step === 0
               ? "Определи " + (minor ? "минорную" : "мажорную") + " тональность"
               : "Какая тональность параллельна " + key.split(" · ")[1] + "?";
-          const choices = majorRoots.map((_, i) => keyName(scale(i - 7, target)[0], target));
-          noteFields("", [scale(count, target)[0]]);
+          noteFields("", [answerKey().root]);
         } else if (step === 2) {
           el("question").textContent = "Построй гамму · " + key + formLabel();
           noteFields(melodic ? "Вверх · I — VIII" : "I — VIII ступени", [...notes, notes[0]]);
@@ -2236,12 +2161,8 @@
               scale(count, true)[0],
             ]);
         } else if (step === 3) {
-          const code =
-            restoreDegree >= 1 && restoreDegree <= 13 && restoreDegree !== 7
-              ? restoreDegree
-              : [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13][Math.floor(Math.random() * 12)];
+          const code = questionDegree;
           const d = code % 7;
-          questionDegree = code;
           if (code >= 7) {
             el("question").textContent =
               "Какой ступенью является " + noteName(notes[d]) + "? · " + key + formLabel();
@@ -2258,46 +2179,32 @@
           el("question").textContent = "Построй доминантсептаккорд · " + key + " · с вводным тоном";
           noteFields(
             "D7 — от основного тона",
-            [4, 6, 1, 3].map((d) => dominantNotes()[d]),
+            dominantSeventh(count, minor),
           );
         } else if (step === 6) {
           el("question").textContent = "Определи функцию на слух · " + key + formLabel();
-          const d = restoreDegree ?? [0, 3, 4][Math.floor(Math.random() * 3)];
-          questionDegree = d;
+          const d = questionDegree;
           earOrder = [triad(0, notes), triad(d, notes)];
           audioButtons(earOrder, false);
-          const functions = [
-            minor ? "t₅₃" : "T₅₃",
-            minor && !melodic ? "s₅₃" : "S₅₃",
-            minor && !harmonic && !melodic ? "d₅₃" : "D₅₃",
-          ];
-          const choices = functions.map((fn, i) => ["Тоника", "Субдоминанта", "Доминанта"][i] + " · " + fn);
-          field("Функция второго аккорда", choices[[0, 3, 4].indexOf(d)], choices);
+          const tasks = mainTriads(notes);
+          const choices = tasks.map(task => task.title + " · " + task.fn);
+          field("Функция второго аккорда", choices[tasks.findIndex(task => task.degree === d)], choices);
         } else if (step === 7) {
-          targetDegree = restoreDegree ?? Math.floor(Math.random() * 7);
-          questionDegree = targetDegree;
           el("question").textContent = "Какая ступень звучит? · " + key + formLabel();
           referenceButtons();
           questionPlay("Прослушать загаданную ноту", () => {
             if (!solved) renderNotation([]);
-            playAbsolute([pitchesFor(notes)[targetDegree]], solved, [notes[targetDegree]]);
+            playAbsolute([pitchesFor(notes)[questionDegree]], solved, [notes[questionDegree]]);
           });
           field(
             "Ступень",
-            romans[targetDegree] + " · " + romans[targetDegree],
+            romans[questionDegree] + " · " + romans[questionDegree],
             romans.map((x) => x + " · " + x),
           );
         } else if (step === 8) {
-          const unstable = [1, 3, 5, 6];
-          targetDegree = unstable.includes(restoreDegree)
-            ? restoreDegree
-            : unstable[Math.floor(Math.random() * unstable.length)];
-          questionDegree = targetDegree;
-          const destinations = { 1: [0, 2], 3: [2], 5: [4], 6: [0] }[targetDegree];
-          const p = pitchesFor(notes);
-          const source = p[targetDegree];
-          const dest = (d) => (d === 0 && targetDegree === 6 ? p[0] + 12 : p[d]);
-          resolution = [notes[targetDegree], notes[destinations[0]]];
+          const destinations = degreeResolutions[questionDegree];
+          const source = pitchesFor(notes)[questionDegree];
+          resolution = degreeMotion(notes, questionDegree, destinations[0]).notes;
           el("question").textContent = "Разреши неустойчивую ступень · " + key + formLabel();
           referenceButtons();
           questionPlay("Прослушать загаданную ноту", () => {
@@ -2309,24 +2216,22 @@
             read = answer.read;
           answer.read = () => {
             const v = read();
-            if (destinations.some((d) => notes[d] === v)) {
-              resolution = [notes[targetDegree], v];
+            if (destinations.some((d) => notes[d % 7] === v)) {
+              resolution = [notes[questionDegree], v];
               answer.expected = v;
               return v;
             }
             return v;
           };
         } else if (step === 10) {
-          targetDegree = restoreDegree ?? Math.floor(Math.random() * 7);
-          questionDegree = targetDegree;
-          const stable = [0, 2, 4].includes(targetDegree);
+          const stable = !degreeResolutions[questionDegree];
           el("question").textContent = "Устойчивая или неустойчивая? · " + key + formLabel();
           referenceButtons();
           questionPlay("Прослушать ступень", () =>
-            playAbsolute([pitchesFor(notes)[targetDegree]], solved, [notes[targetDegree]]),
+            playAbsolute([pitchesFor(notes)[questionDegree]], solved, [notes[questionDegree]]),
           );
           field(
-            ["I", "II", "III", "IV", "V", "VI", "VII"][targetDegree] + " ступень",
+            romans[questionDegree] + " ступень",
             stable ? "У · Устойчивая" : "Н · Неустойчивая",
             ["У · Устойчивая", "Н · Неустойчивая"],
           );
@@ -2347,16 +2252,10 @@
           el("fields").querySelector(".choices").style.display = "grid";
         } else {
           el("question").textContent = "Главные трезвучия · " + key + formLabel();
-          const minorDegrees = minor ? (melodic ? [0] : harmonic ? [0, 3] : [0, 3, 4]) : [];
           const choices = notes.flatMap((n) => [keyName(n, true), keyName(n, false)]);
-          for (const [degree, label, fn] of [
-            [0, "Тоника · I", "T"],
-            [3, "Субдоминанта · IV", "S"],
-            [4, "Доминанта · V", "D"],
-          ]) {
-            const m = minorDegrees.includes(degree);
-            field(label + " · " + (m ? fn.toLowerCase() : fn) + "₅₃", keyName(notes[degree], m), choices);
-            noteFields("Ноты трезвучия", triad(degree, notes));
+          for (const task of mainTriads(notes)) {
+            field(task.title + " · " + romans[task.degree] + " · " + task.fn, task.key, choices);
+            noteFields("Ноты трезвучия", task.chord);
           }
         }
         activeSlot = slots()[0] || null;
@@ -2364,15 +2263,9 @@
         restoreDegree = null;
         if (!restoring) saveProgress();
       }
-      function scaleAnswerPitches() {
-        const up = pitchesFor([...notes, notes[0]]);
-        if (!melodic) return up;
-        const natural = scale(count, true);
-        return up.concat(pitchesFor([...natural, natural[0]]).reverse());
-      }
       function scaleRegisterErrors() {
         const keys = slots(),
-          expected = scaleAnswerPitches(),
+          expected = scaleAnswerPitches(notes, count, melodic),
           first = keys[0];
         const offset =
           first.value === notes[0] && first.dataset.pitch !== undefined
@@ -2441,11 +2334,8 @@
         showPiano();
         if (!isRelation()) referenceButtons();
         if (step === 10) {
-          const p = pitchesFor(notes),
-            d = targetDegree,
-            end = { 1: 0, 3: 2, 5: 4, 6: 7 }[d];
-          const ns = end === undefined ? [notes[d]] : [notes[d], notes[end % 7]];
-          const pitches = end === undefined ? [p[d]] : [p[d], end === 7 ? p[0] + 12 : p[end]];
+          const end = degreeResolutions[questionDegree]?.[0];
+          const { notes: ns, pitches } = degreeMotion(notes, questionDegree, end);
           drawKeys(ns, pitches);
           renderNotation([ns], true, false, [pitches]);
           const play = () => playAbsolute(pitches, true, ns);
@@ -2455,15 +2345,15 @@
         if (step === 9) {
           drawKeys(notes);
         }
-        const seventh = [4, 6, 1, 3].map((d) => dominantNotes()[d]);
+        const seventh = dominantSeventh(count, minor);
         if (step === 4) {
           audioButtons([triad(0, notes), triad(3, notes), triad(4, notes), triad(0, notes)]);
           action("T → S → D7 → T", () => playGroups([triad(0, notes), triad(3, notes), seventh, triad(0, notes)]));
         } else if (step === 5) audioButtons([seventh, triad(0, notes)]);
         else if (step === 6) audioButtons(earOrder);
         else if (step === 7) {
-          drawKeys([notes[targetDegree]], [pitchesFor(notes)[targetDegree]]);
-          action("Ответ", () => playAbsolute([pitchesFor(notes)[targetDegree]], true, [notes[targetDegree]]));
+          drawKeys([notes[questionDegree]], [pitchesFor(notes)[questionDegree]]);
+          action("Ответ", () => playAbsolute([pitchesFor(notes)[questionDegree]], true, [notes[questionDegree]]));
         } else if (step === 8) {
           drawKeys(resolution, resolutionPitches());
           renderNotation([resolution], true, false, [resolutionPitches()]);
@@ -2474,7 +2364,7 @@
           else if (step === 3) playGroups([[notes[questionDegree % 7]]]);
           else if (step === 5) playGroups([seventh, triad(0, notes)]);
           else if (step === 6) playGroups(earOrder);
-          else if (step === 7) playAbsolute([pitchesFor(notes)[targetDegree]], true, [notes[targetDegree]]);
+          else if (step === 7) playAbsolute([pitchesFor(notes)[questionDegree]], true, [notes[questionDegree]]);
           else if (step === 8) playResolution();
           else if (isRelation()) playGroups([chordTask().notes]);
           else if (step < 2) playGroups([[answerKey().root]]);
@@ -2512,7 +2402,7 @@
           step = seriesSteps()[seriesSteps().indexOf(step) + 1];
           if (step === 9) {
             seriesMinorKind = kind();
-            useMinorKind(kinds[Math.floor(Math.random() * kinds.length)]);
+            useMinorKind(choose(kinds));
           }
           render();
         }
@@ -2547,7 +2437,7 @@
         restoreAnswers(el("fields"), saved);
         if (step === 2 && saved.solved && slots().every((s) => s.dataset.pitch === undefined)) {
           // Completed rounds from v1.34 only stored spellings.
-          const pitches = scaleAnswerPitches();
+          const pitches = scaleAnswerPitches(notes, count, melodic);
           slots().forEach((s, i) => (s.dataset.pitch = pitches[i]));
         }
         if (step === 2 && !saved.solved && slots().some((s) => s.value && s.dataset.pitch === undefined))
