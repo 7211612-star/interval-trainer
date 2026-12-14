@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Разбор аккордов</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./trainer.css?v=1" />
+    <link rel="stylesheet" href="./header.css?v=3" />
+    <link rel="stylesheet" href="./chord-reference.css?v=1" />
+  </head>
+  <body>
+    <main class="trainer">
+      <header class="app-header">
+        <a class="home-back" href="./index.html" aria-label="В меню">←</a>
+        <h1>Разбор аккордов</h1>
+        <details id="settings">
+          <summary aria-label="Настройки обозначений">
+            <span class="header-meta" id="systemName"></span
+            ><span class="settings-icon" aria-hidden="true">⚙</span>
+          </summary>
+          <div class="settings-body">
+            <label for="system">Обозначение ноты си</label>
+            <select id="system">
+              <option value="intl">B — си, B♭ — си♭</option>
+              <option value="de">H — си, B — си♭</option>
+            </select>
+            <p>H всегда читается как си. При переключении введённый символ B меняет значение.</p>
+          </div>
+        </details>
+      </header>
+      <section class="builder">
+        <form id="search">
+          <input
+            id="entry"
+            aria-label="Обозначение аккорда"
+            placeholder="Например, D/F#"
+            maxlength="24"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+          />
+          <button class="primary">Разобрать</button>
+        </form>
+        <p id="error" role="alert"></p>
+        <h2>Основной тон</h2>
+        <div id="roots" class="row" role="group" aria-label="Основной тон"></div>
+        <div class="row options">
+          <div id="signs" class="row" role="group" aria-label="Знак альтерации"></div>
+          <select id="bass" aria-label="Бас"></select>
+        </div>
+        <label for="family">Тип аккорда</label>
+        <select id="family"></select>
+        <div id="types" role="group" aria-label="Варианты аккорда"></div>
+        <p id="notice"></p>
+      </section>
+      <section class="result">
+        <div class="title" aria-live="polite"><strong id="name"></strong><span id="quality"></span></div>
+        <div id="staff"></div>
+        <div class="piano" id="board" role="group" aria-label="Фортепиано"></div>
+        <div class="legend"><span>Левая рука</span><span>Правая рука</span><span>Цифры — пальцы</span></div>
+        <div class="row playback">
+          <button id="together" class="primary">▶︎ Вместе</button>
+          <button id="arp">▶︎ Арпеджио</button>
+          <button id="stop" aria-label="Остановить">■ Стоп</button>
+        </div>
+        <output id="status" aria-live="polite"></output>
+        <h2>Состав аккорда</h2>
+        <div id="tones"></div>
+        <p id="bassInfo"></p>
+      </section>
+      <div class="more">
+        <details>
+          <summary>Аппликатура и варианты исполнения</summary>
+          <div id="styles" class="row"></div>
+          <div id="hands"></div>
+          <p>
+            Пальцы от 1 (большой) до 5 (мизинец). Это один из вариантов. Если приходится тянуться, раздели
+            звуки между руками или сыграй по очереди.
+          </p>
+        </details>
+        <details>
+          <summary>Как построить аккорд</summary>
+          <p id="explain"></p>
+          <div id="steps"></div>
+          <p>
+            Числа обозначают ступени от основного тона по мажорной гамме. ♭ понижает ступень на полтона, ♯
+            повышает. 9, 11 и 13 — это 2, 4 и 6 через октаву.
+          </p>
+        </details>
+        <details>
+          <summary>Обращения</summary>
+          <p>Выбери нижнюю ноту. Состав аккорда сохранится, остальные звуки расположатся над басом.</p>
+          <div id="inversions"></div>
+        </details>
+        <details>
+          <summary>Сравнить аккорды</summary>
+          <p>
+            Нажми на строку, чтобы послушать полный аккорд в основном виде. Оранжевым выделены звуки, которых
+            нет в выбранном аккорде.
+          </p>
+          <div id="compare"></div>
+        </details>
+        <details>
+          <summary>Функция в тональности</summary>
+          <select id="context" aria-label="Тональность для анализа"></select>
+          <p id="role"></p>
+          <a id="reference">Разобрать тональность →</a>
+        </details>
+      </div>
+      <footer class="trainer-footer">Разбор аккордов · v1.0</footer>
+    </main>
+    <script src="./music-theory.js?v=2"></script>
+    <script src="./staff.js?v=2"></script>
+    <script src="./keyboard.js?v=1"></script>
+    <script src="./progress.js?v=1"></script>
+    <script src="./piano-session.js?v=2"></script>
+    <script src="./chord-parser.js?v=1"></script>
+    <script src="./chord-voicings.js?v=1"></script>
+    <script src="./chord-reference.js?v=1"></script>
+  </body>
+</html>
