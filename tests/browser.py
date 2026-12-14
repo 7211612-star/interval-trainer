@@ -36,6 +36,72 @@ def walk_series(page):
     }""")
 
 
+def check_chords(page, root):
+    page.goto(root)
+    page.click('a[href="./chord-reference.html"]')
+    page.wait_for_selector("#board .white")
+    page.evaluate("""() => {
+        window.played = [];
+        const original = playPianoSample;
+        playPianoSample = (...args) => {
+            window.played.push([args[2], args[4]]);
+            return original(...args);
+        };
+    }""")
+
+    def enter(text):
+        page.fill("#entry", text)
+        page.press("#entry", "Enter")
+
+    def check_pitches(expected):
+        for selector in ("#staff ellipse", "#board .left, #board .right"):
+            assert page.locator(selector).evaluate_all("els=>els.map(e=>Number(e.dataset.pitch))") == expected
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    def listen(arp, expected):
+        page.evaluate("window.played=[]")
+        page.click("#arp" if arp else "#together")
+        page.wait_for_function("window.played.length > 0")
+        events = page.evaluate("window.played")
+        assert [p for p, _ in events] == expected
+        assert len(set(time for _, time in events)) == (len(events) if arp else 1)
+        page.click("#stop")
+
+    check_pitches([0, 4, 7, 11, 14])
+    listen(False, [0, 4, 7, 11, 14])
+    page.locator("#roots button").nth(1).click()
+    page.select_option("#family", index=2)
+    assert page.inner_text("#name") == "D7"
+    check_pitches([2, 6, 9, 12])
+    listen(True, [2, 6, 9, 12])
+    enter("H7")
+    check_pitches([-1, 3, 6, 9])
+    assert "Em" in page.text_content("#role")
+    enter("Cmaj")
+    page.click("#notice button")
+    assert page.inner_text("#name") == "Cmaj7"
+    page.locator(".more summary").nth(2).click()
+    page.locator("#inversions button").nth(1).click()
+    check_pitches([4, 7, 11, 12])
+    enter("D/F#")
+    check_pitches([6, 9, 14])
+    enter("Cbad")
+    assert page.inner_text("#error")
+    check_pitches([6, 9, 14])
+    enter("B7")
+    page.click("#settings summary")
+    page.select_option("#system", "de")
+    check_pitches([-2, 2, 5, 8])
+    page.reload()
+    check_pitches([-2, 2, 5, 8])
+    page.select_option("#family", index=4)
+    page.locator("#roots button").first.click()
+    page.locator("#signs button").first.click()
+    page.locator("#types button").filter(has_text="C♭13").click()
+    check_pitches([-1, 3, 6, 9, 13, 16, 20])
+    assert page.locator("#board b").count() == 7
+
+
 def check_page(page, root, width):
     page.set_viewport_size({"width": width, "height": 840})
 
@@ -130,6 +196,7 @@ def check_page(page, root, width):
     visit("keys.html?section=all")
     path = walk_series(page)
     assert path == [0, 1, 2, 3, 10, 7, 8, 9, 4, 6, 5], path
+    check_chords(page, root)
     print(width, "OK", flush=True)
 
 

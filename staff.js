@@ -1,4 +1,4 @@
-function drawStaff(host, count, groups, { arp, desc, absolute, useRegister, showLabels }) {
+function drawStaff(host, count, groups, { arp, desc, absolute, useRegister, showLabels, stack = false }) {
   host.replaceChildren();
   if (!groups.length) return;
   const ns = "http://www.w3.org/2000/svg",
@@ -54,8 +54,15 @@ function drawStaff(host, count, groups, { arp, desc, absolute, useRegister, show
       count < 0 ? "♭" : "♯",
     );
   const altered = (count < 0 ? flatOrder : sharpOrder).slice(0, signs);
+  // Separate adjacent heads and accidentals in dense, single-column piano voicings.
+  let shifted = false,
+    previous = -Infinity;
+  const lanes = [];
   for (const e of entries) {
-    const x = left + ((e.col + 0.5) * (width - left - 12)) / column,
+    shifted = stack && e.d - previous <= 1 && !shifted;
+    previous = e.d;
+    const center = left + ((e.col + 0.5) * (width - left - 12)) / column;
+    const x = center + (shifted ? 11 : 0),
       yy = y(e.d),
       acc = e.n.slice(1),
       keyAcc = altered.includes(e.n[0]) ? (count < 0 ? "b" : "#") : "";
@@ -63,12 +70,24 @@ function drawStaff(host, count, groups, { arp, desc, absolute, useRegister, show
       add("line", { x1: x - 9, x2: x + 9, y1: y(d), y2: y(d), stroke: "#77718a" });
     for (let d = 12; d <= e.d; d += 2)
       add("line", { x1: x - 9, x2: x + 9, y1: y(d), y2: y(d), stroke: "#77718a" });
-    if (acc !== keyAcc)
+    if (acc !== keyAcc) {
+      let lane = 0;
+      if (stack) {
+        while (e.d - lanes[lane] < 4) lane++;
+        lanes[lane] = e.d;
+      }
       add(
         "text",
-        { x: x - 14, y: yy + 5, "font-size": 16, fill: "#302748", "text-anchor": "middle" },
+        {
+          x: center - (stack ? 21 + lane * 24 : 14),
+          y: yy + 5,
+          "font-size": 16,
+          fill: "#302748",
+          "text-anchor": "middle",
+        },
         acc ? symbol(acc) : "♮",
       );
+    }
     add("ellipse", {
       cx: x,
       cy: yy,
