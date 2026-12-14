@@ -371,3 +371,107 @@ a {
     font-size: 13px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#tabs {
+  grid-column: 1/-1;
+  margin-bottom: 8px;
+}
+#tabs button {
+  flex: auto;
+  padding: 5px 3px;
+  font-size: clamp(12px, 3.55vw, 14px);
+}
+#scrollKeys {
+  overflow-x: auto;
+}
+#studioTools .row,
+#transfer,
+#picked:not(:empty),
+#presets,
+#spans,
+#variants {
+  margin-block: 8px;
+}
+#transfer {
+  width: 100%;
+}
+main:is([data-mode="edit"], [data-mode="detect"]) #board {
+  min-width: 572px;
+}
+main:is([data-mode="edit"], [data-mode="detect"]) .title {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 50px;
+}
+#picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#picked button {
+  font-size: 13px;
+  min-height: 34px;
+}
+#presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.voice {
+  display: grid;
+  align-items: center;
+  text-align: center;
+  grid-template-columns: 30px 1fr 40px 36px 16px 36px 40px;
+  gap: 4px;
+  margin: 5px 0;
+}
+.voice.labels {
+  font-size: 12px;
+  color: #625b7f;
+}
+.voice.labels span:nth-child(4) {
+  grid-column: span 3;
+}
+.voice button {
+  padding: 3px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.voice.muted button {
+  background: #eeeef2;
+  color: #646075;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#studio p,
+#tip {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 7px 0;
+}
+#variants details {
+  padding: 8px;
+  background: #f6f4ff;
+  border-radius: 10px;
+}
+#variants p {
+  white-space: pre-wrap;
+}
+#spans .warning {
+  color: #934209;
+}
+#labKey {
+  margin-top: 5px;
+}
+@media (min-width: 900px) {
+  main.trainer:is([data-mode="edit"], [data-mode="detect"]) {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  #tabs {
+    margin: 0;
+  }
+}

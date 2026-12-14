@@ -40,14 +40,15 @@ def check_chords(page, root):
     page.goto(root)
     page.click('a[href="./chord-reference.html"]')
     page.wait_for_selector("#board .white")
-    page.evaluate("""() => {
+    track_samples = """() => {
         window.played = [];
         const original = playPianoSample;
         playPianoSample = (...args) => {
             window.played.push([args[2], args[4]]);
             return original(...args);
         };
-    }""")
+    }"""
+    page.evaluate(track_samples)
 
     def enter(text):
         page.fill("#entry", text)
@@ -93,6 +94,7 @@ def check_chords(page, root):
     page.select_option("#system", "de")
     check_pitches([-2, 2, 5, 8])
     page.reload()
+    page.evaluate(track_samples)
     check_pitches([-2, 2, 5, 8])
     page.select_option("#family", index=4)
     page.locator("#roots button").first.click()
@@ -100,6 +102,54 @@ def check_chords(page, root):
     page.locator("#types button").filter(has_text="C♭13").click()
     check_pitches([-1, 3, 6, 9, 13, 16, 20])
     assert page.locator("#board b").count() == 7
+
+    page.click("#settings summary")
+    page.select_option("#system", "intl")
+    page.click("#settings summary")
+    enter("Cmaj9")
+    page.click('button[data-mode="detect"]')
+
+    def key(pitch):
+        page.locator(f'#board [data-note="{pitch}"]').tap()
+
+    for pitch in [7, 0, 4, 11, 14]:
+        key(pitch)
+    assert page.inner_text("#name") == "Cmaj9"
+    check_pitches([0, 4, 7, 11, 14])
+    key(14)
+    assert page.inner_text("#name") == "Cmaj7"
+    page.click("#undo")
+    page.click("#clear")
+    key(1)
+    check_pitches([1])
+    key(1)
+    check_pitches([])
+    page.click("#undo")
+    page.click("#undo")
+    page.click("#undo")
+    check_pitches([0, 4, 7, 11, 14])
+    page.click("#transfer")
+    check_pitches([0, 4, 7, 11, 14])
+    page.locator("#presets button").filter(has_text="Октава + аккорд").click()
+    check_pitches([-12, 0, 4, 7, 11, 14])
+    listen(False, [-12, 0, 4, 7, 11, 14])
+    page.click("#resetEdit")
+    page.locator("#rows .voice").nth(2).locator("button").last.click()
+    assert page.inner_text("#name") == "Cmaj9(no5)"
+    page.click("#undo")
+    page.locator("#rows .voice").last.locator("button").nth(1).click()
+    assert page.locator('#board .left[data-note="14"]').count() == 1
+    for _ in range(2):
+        page.locator('#rows button[aria-label="ре на октаву ниже"]').click()
+    check_pitches([-10, 0, 4, 7, 11])
+    assert page.inner_text("#name") == "Cmaj7/D"
+    key(4)
+    check_pitches([-10, 0, 7, 11])
+    assert "Cmaj7(no3)/D" in page.text_content("#variants")
+    page.select_option("#labKey", "C")
+    assert page.inner_text("#functionInfo")
+    page.click('button[data-mode="read"]')
+    check_pitches([0, 4, 7, 11, 14])
 
 
 def check_page(page, root, width):

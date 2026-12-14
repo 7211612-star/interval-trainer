@@ -7,7 +7,7 @@
     <link rel="icon" href="./favicon.svg" />
     <link rel="stylesheet" href="./trainer.css?v=1" />
     <link rel="stylesheet" href="./header.css?v=3" />
-    <link rel="stylesheet" href="./chord-reference.css?v=1" />
+    <link rel="stylesheet" href="./chord-reference.css?v=2" />
   </head>
   <body>
     <main class="trainer">
@@ -25,10 +25,22 @@
               <option value="intl">B — си, B♭ — си♭</option>
               <option value="de">H — си, B — си♭</option>
             </select>
+            <label for="reach">Комфортная растяжка одной руки</label>
+            <select id="reach">
+              <option value="11">Большая септима · 11 пт</option>
+              <option value="12" selected>Октава · 12 пт</option>
+              <option value="14">Большая нона · 14 пт</option>
+              <option value="16">Большая децима · 16 пт</option>
+            </select>
             <p>H всегда читается как си. При переключении введённый символ B меняет значение.</p>
           </div>
         </details>
       </header>
+      <nav class="row" id="tabs" aria-label="Режим работы">
+        <button data-mode="read" aria-pressed="true">Разбор</button>
+        <button data-mode="edit" aria-pressed="false">Конструктор</button>
+        <button data-mode="detect" aria-pressed="false">Определение</button>
+      </nav>
       <section class="builder">
         <form id="search">
           <input
@@ -58,7 +70,8 @@
       <section class="result">
         <div class="title" aria-live="polite"><strong id="name"></strong><span id="quality"></span></div>
         <div id="staff"></div>
-        <div class="piano" id="board" role="group" aria-label="Фортепиано"></div>
+        <div id="scrollKeys"><div class="piano" id="board" role="group" aria-label="Фортепиано"></div></div>
+        <div id="picked"></div>
         <div class="legend"><span>Левая рука</span><span>Правая рука</span><span>Цифры — пальцы</span></div>
         <div class="row playback">
           <button id="together" class="primary">▶︎ Вместе</button>
@@ -66,9 +79,41 @@
           <button id="stop" aria-label="Остановить">■ Стоп</button>
         </div>
         <output id="status" aria-live="polite"></output>
-        <h2>Состав аккорда</h2>
-        <div id="tones"></div>
-        <p id="bassInfo"></p>
+        <div id="studioTools" hidden>
+          <div class="row">
+            <button id="undo">↶ Отменить</button><button id="clear">Очистить</button
+            ><button id="resetEdit">Сбросить</button>
+          </div>
+          <p id="tip"></p>
+          <div id="comparison" class="row">
+            <button id="original">▶︎ Исходный</button><button id="mine">▶︎ Мой вариант</button>
+          </div>
+          <button id="transfer" class="primary">Открыть в конструкторе →</button>
+        </div>
+        <div id="formula">
+          <h2>Состав аккорда</h2>
+          <div id="tones"></div>
+          <p id="bassInfo"></p>
+        </div>
+      </section>
+      <section id="studio" hidden>
+        <div id="editor">
+          <h2 id="editing"></h2>
+          <div id="presets"></div>
+          <h2>Расположение звуков</h2>
+          <div class="voice labels">
+            <span>Ступ.</span><span>Нота</span><span>Рука</span><span>Октава</span><span>Звук</span>
+          </div>
+          <div id="rows"></div>
+          <div id="spans"></div>
+        </div>
+        <p id="changeInfo"></p>
+        <div id="variants"></div>
+        <label for="labKey">Тональность для анализа</label>
+        <select id="labKey">
+          <option value="">Не выбрана</option>
+        </select>
+        <p id="functionInfo"></p>
       </section>
       <div class="more">
         <details>
@@ -109,7 +154,7 @@
           <a id="reference">Разобрать тональность →</a>
         </details>
       </div>
-      <footer class="trainer-footer">Разбор аккордов · v1.0</footer>
+      <footer class="trainer-footer">Разбор аккордов · v1.1</footer>
     </main>
     <script src="./music-theory.js?v=2"></script>
     <script src="./staff.js?v=2"></script>
@@ -117,7 +162,11 @@
     <script src="./progress.js?v=1"></script>
     <script src="./piano-session.js?v=2"></script>
     <script src="./chord-parser.js?v=1"></script>
-    <script src="./chord-voicings.js?v=1"></script>
-    <script src="./chord-reference.js?v=1"></script>
+    <script src="./chord-fingering.js?v=1"></script>
+    <script src="./chord-voicings.js?v=2"></script>
+    <script src="./chord-analysis.js?v=1"></script>
+    <script src="./chord-editor.js?v=1"></script>
+    <script src="./chord-reference.js?v=2"></script>
+    <script src="./chord-studio.js?v=1"></script>
   </body>
 </html>

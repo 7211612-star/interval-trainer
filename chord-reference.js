@@ -26,6 +26,7 @@ function highlight(pitches) {
 }
 
 async function play(items, arp = false, row = null) {
+  if (!items.length) return;
   session.reset();
   const ticket = generation;
   try {
@@ -233,6 +234,11 @@ function renderNotes() {
 function renderVoices() {
   session.reset();
   voices = chordVoicing(chord, style);
+  drawInstrument(voices, chordRange(voices), (pitch) => play([{ pitch }]));
+  renderStyles();
+}
+
+function drawInstrument(voices, range, press, interactive = false) {
   const pitches = voices.map((v) => v.pitch);
   drawStaff(el("staff"), 0, [voices.map((v) => v.name)], {
     arp: false,
@@ -243,14 +249,15 @@ function renderVoices() {
   el("staff")
     .querySelectorAll("ellipse")
     .forEach((node, i) => node.classList.add(voices[i].hand));
-  const range = chordRange(voices);
+
   renderKeyboard(el("board"), {
     ...range,
-    label: noteName,
-    onPress: (pitch) => play([{ pitch }]),
+    label: (name, key) => (interactive && name === "C" ? "C" + key.octave : noteName(name)),
+    onPress: press,
     decorate(node, key) {
       node.dataset.pitch = key.pitch;
       const voice = voices.find((v) => v.pitch === key.pitch);
+      if (interactive) node.setAttribute("aria-pressed", String(!!voice));
       if (!voice) return;
       node.classList.add(voice.hand);
       node.setAttribute(
@@ -258,14 +265,18 @@ function renderVoices() {
         noteName(voice.name) +
           ", " +
           (voice.hand === "left" ? "левая" : "правая") +
-          " рука, палец " +
-          voice.finger,
+          " рука" +
+          (voice.finger ? ", палец " + voice.finger : ""),
       );
+      if (!voice.finger) return;
       const digit = document.createElement("b");
       digit.textContent = voice.finger;
       node.append(digit);
     },
   });
+}
+
+function renderStyles() {
   const styles = empty("styles");
   const options = { full: "Полный", hands: "Две руки", compact: "Компактно", light: "Упрощённый" };
   const seen = new Set();
@@ -331,7 +342,11 @@ el("context").onchange = renderFunction;
 el("system").value = readSetting("chordSystem") === "de" ? "de" : "intl";
 el("system").onchange = () => {
   writeSetting("chordSystem", el("system").value);
-  setChord(readSetting("chordEntry") || chord.label);
+  if (studioMode === "read") setChord(readSetting("chordEntry") || chord.label);
+  else {
+    systemChanged = true;
+    renderStudio();
+  }
 };
 el("search").onsubmit = (e) => {
   e.preventDefault();
