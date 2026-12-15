@@ -757,6 +757,7 @@
         position: relative;
       }
     </style>
+    <link rel="stylesheet" href="./interval-ear.css?v=1" />
   </head>
   <body>
     <main class="wrap trainer">
@@ -780,7 +781,7 @@
             <span class="header-meta" id="settingsSummary"></span>
             <span class="settings-icon" aria-hidden="true">⚙</span>
           </summary>
-          <div class="settings-body">
+          <div class="settings-body" id="theoryOptions">
             <label>Режим тренировки</label>
             <div class="settings-options" data-setting="trainingMode">
               <button type="button" data-value="simple">Простые</button
@@ -815,8 +816,40 @@
               <option value="on">С двойными знаками</option>
             </select>
           </div>
+          <div class="settings-body" id="earOptions" hidden>
+            <strong>Какие интервалы слушать?</strong>
+            <div id="earSets" class="ear-grid"></div>
+            <div id="earFilter" class="ear-grid"></div>
+            <p id="earCount" role="status"></p>
+            <label for="earDirection">Как играть</label>
+            <select id="earDirection">
+              <option value="up">Вверх</option><option value="down">Вниз</option>
+              <option value="together">Вместе</option>
+            </select>
+            <label for="earRoot">Первая нота</label>
+            <select id="earRoot"><option value="random">Случайная</option><option value="fixed">Всегда До</option></select>
+            <button id="earApply">Применить</button>
+          </div>
         </details>
       </header>
+      <nav id="intervalModes" class="ear-grid" aria-label="Упражнение">
+        <button id="theoryTab" aria-pressed="true">Теория</button>
+        <button id="earTab" aria-pressed="false">На слух</button>
+      </nav>
+      <section id="earTask" class="card" hidden>
+        <div class="top"><h2>Какой интервал звучит?</h2><span class="pill" id="earScore"></span></div>
+        <button id="earConfigure" class="secondary"></button>
+        <button id="earPlay">▶ Послушать</button>
+        <div id="earAnswers" class="ear-grid"></div>
+        <div id="earMessage" role="status"></div>
+        <div id="earReveal" hidden>
+          <p class="muted small" id="earSoundLabel"></p>
+          <div id="earPiano" class="piano" aria-label="Клавиатура"></div>
+          <div id="earCompare" class="ear-grid"></div>
+          <button id="earNext">Следующий интервал →</button>
+        </div>
+        <details id="earStats"><summary>Ошибки за занятие</summary><div id="earMistakes"></div></details>
+      </section>
       <section class="card task-card">
         <div class="task-toolbar">
           <div class="play-controls">
@@ -884,7 +917,7 @@
         <button type="button" id="quizNext" hidden>Следующий вопрос</button>
         <div id="quizFeedback" role="status" aria-atomic="true"></div>
       </section>
-      <footer class="trainer-footer">Тренажёр · v1.41</footer>
+      <footer class="trainer-footer">Тренажёр · v1.42</footer>
     </main>
     <script src="./progress.js?v=1"></script>
     <script src="./keyboard.js?v=1"></script>
@@ -1339,6 +1372,7 @@
             playSynthNote(ctx, key, start + delay, duration);
           }
         });
+        return true;
       }
 
       function playNote(key) {
@@ -1547,5 +1581,6 @@
       changeMode();
       startQuiz();
     </script>
+    <script src="./interval-ear.js?v=1"></script>
   </body>
 </html>

@@ -7,7 +7,7 @@
 | Изменение | Файл и область действия |
 |---|---|
 | Пункт меню | [index.html](index.html) содержит девять ссылок. [menu.html](menu.html) перенаправляет старые закладки на него. |
-| Интервалы и теория | [intervals.html](intervals.html) содержит тренажёр и опрос. Проверь доступность кнопок обоих режимов. |
+| Интервалы | [intervals.html](intervals.html) содержит теорию, опрос, таблицу quizIntervals и функцию playNotes. [interval-ear.js](interval-ear.js) использует их для вкладки «На слух», стили в [interval-ear.css](interval-ear.css). Через progress.js в intervalEar храним расстояния в тонах, направление и режим первой ноты. Счёт и ошибки живут до перезагрузки. |
 | Тональности, ладовый слух, гармония, комплексная серия | [keys.html](keys.html) выбирает раздел по параметру `section`. См. ниже. |
 | Разбор аккордов | [chord-reference.html](chord-reference.html), одноимённые JS и CSS. [chord-parser.js](chord-parser.js) отвечает за состав и анализ. [chord-voicings.js](chord-voicings.js) выбирает регистр, [chord-fingering.js](chord-fingering.js) распределяет пальцы и руки. [chord-analysis.js](chord-analysis.js) сопоставляет высоты с формулами, [chord-editor.js](chord-editor.js) изменяет голоса и строит варианты расположения. [chord-studio.js](chord-studio.js) связывает оба режима с общими станом, клавиатурой и звуком страницы. |
 | Разбор тональности | [key-reference.html](key-reference.html), собственные CSS и JS. Параметры `key` и `form` задают тональность и вид, `from` возвращает к исходной фиксированной тренировке. |

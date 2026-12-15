@@ -1,0 +1,154 @@
+.trainer > section[hidden],
+#earOptions[hidden],
+#theoryOptions[hidden],
+#earReveal[hidden] {
+  display: none !important;
+}
+.ear-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#intervalModes,
+#earTask {
+  grid-column: 1/-1;
+}
+#intervalModes {
+  margin-bottom: 6px;
+}
+.ear-grid button,
+#earConfigure,
+#earPlay,
+#earNext,
+#earApply {
+  min-height: 42px;
+  padding: 8px 4px;
+  line-height: 1.25;
+  font-size: clamp(13px, 3.55vw, 15px);
+  touch-action: manipulation;
+}
+.ear-grid button {
+  background: #eee9ff;
+  color: #492b98;
+  border: 1px solid #dcd1fa;
+  border-radius: 10px;
+}
+.ear-grid button[aria-pressed="true"] {
+  background: #7044dd;
+  border-color: #7044dd;
+  color: white;
+}
+#earOptions {
+  max-width: 640px;
+  margin: auto;
+}
+#earOptions select {
+  width: 100%;
+  font-size: 16px;
+  border: 1px solid #d3caef;
+  background: white;
+  color: #211d3d;
+  border-radius: 9px;
+  padding: 7px;
+  min-height: 40px;
+}
+#earOptions label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+}
+#earSets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 8px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #cfc6ee;
+}
+#earSets button,
+#earFilter button {
+  min-height: 37px;
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+#earSets button {
+  font-weight: 700;
+  background: white;
+}
+#earSets button[aria-pressed="true"] {
+  color: #5222ad;
+  border-color: #7044dd;
+  box-shadow: inset 0 0 0 1px #7044dd;
+}
+#earTask {
+  width: 100%;
+  max-width: 700px;
+  justify-self: center;
+  margin-inline: auto;
+  padding: clamp(10px, 3vw, 20px);
+}
+#earTask h2 {
+  font-size: clamp(16px, 4vw, 20px);
+  margin: 0;
+}
+#earScore {
+  white-space: nowrap;
+}
+#earConfigure,
+#earPlay,
+#earNext,
+#earApply {
+  width: 100%;
+  margin-top: 9px;
+}
+#earPlay {
+  margin-bottom: 10px;
+}
+#earCount,
+#earStats {
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+#earStats summary {
+  cursor: pointer;
+  color: #54349e;
+}
+#earMessage:not(:empty) {
+  font-weight: 650;
+  margin-top: 12px;
+}
+#earPiano {
+  --white-width: calc(100% / 15);
+  width: 100%;
+  height: 115px;
+  margin: 10px 0;
+}
+#earPiano button {
+  padding: 0 0 6px;
+  font-size: clamp(7px, 2.1vw, 12px);
+  color: inherit;
+  appearance: none;
+}
+#earPiano button.black {
+  border: 0;
+  height: 62%;
+}
+#earAnswers button:disabled {
+  opacity: 1;
+  color: #726987;
+  background: #f8f6fc;
+  cursor: default;
+}
+#earAnswers button.right {
+  color: #145633;
+  background: #d8f6e5;
+  border-color: #6abb8a;
+}
+#earAnswers button.wrong {
+  color: #952138;
+  background: #ffe4eb;
+  border-color: #e48ba0;
+}
+@media (min-width: 580px) {
+  #earFilter,
+  #earAnswers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
