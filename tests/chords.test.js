@@ -1,7 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
-const music = require("./scripts.cjs")("music-theory", "chord-parser", "chord-voicings", "keyboard");
+const music = require("./scripts.cjs")(
+  "music-theory",
+  "chord-parser",
+  "chord-fingering",
+  "chord-voicings",
+  "keyboard",
+);
 const { parseChord, chordVoicing, chordFunction, lookupKey, pitchClass, chordLetter } = music;
 
 test("Chord spelling, H/B systems and alternate typographic symbols", () => {
