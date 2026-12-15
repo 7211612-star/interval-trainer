@@ -152,6 +152,57 @@ def check_chords(page, root):
     check_pitches([0, 4, 7, 11, 14])
 
 
+def check_interval_ear(page):
+    page.reload()
+    page.click("#earTab")
+    assert page.locator("#earAnswers button:disabled").count() == 13
+    assert not page.is_visible("#piano") and not page.is_visible("#question")
+    page.click("#earConfigure")
+    page.get_by_role("button", name="Терции", exact=True).click()
+    selected = page.locator('#earFilter [aria-pressed="true"]')
+    assert selected.count() == 2
+    page.get_by_role("button", name="Секунды", exact=True).click()
+    assert selected.count() == 4
+    page.get_by_role("button", name="Секунды", exact=True).click()
+    selected.first.click()
+    assert page.is_disabled("#earApply")
+    page.locator("#earFilter button").filter(has_text="Чистая квинта").click()
+    page.select_option("#earDirection", "down")
+    page.select_option("#earRoot", "fixed")
+    page.click("#earApply")
+    page.reload()
+    page.click("#earTab")
+    assert page.locator("#earAnswers button").all_text_contents() == ["Большая терция", "Чистая квинта"]
+    page.evaluate("""() => {
+        window.heard = [];
+        const original = playNotes;
+        playNotes = notes => { heard.push(notes); return original(notes); };
+    }""")
+    page.click("#earPlay")
+    page.wait_for_selector("#earAnswers button:enabled")
+    assert page.locator("#earPiano button").count() == 0
+    page.click("#earPlay")
+    sounds = page.evaluate("heard")
+    assert sounds[0] == sounds[1] and sounds[0][0][0] == 12
+    end = sounds[0][1][0]
+    assert end in [5, 8]
+    page.locator("#earAnswers button").nth(0 if end == 5 else 1).click()
+    assert page.inner_text("#earScore") == "0 из 1"
+    assert page.locator(f'#earPiano .hit[data-note="{end}"]').count() == 1
+    page.locator("#earCompare button").last.click()
+    assert page.evaluate("heard.at(-1)[0][0]") == 12
+    assert page.evaluate("heard.at(-1)[1][0]") == 13 - end
+    page.click("#earNext")
+    page.wait_for_selector("#earAnswers button:enabled")
+    assert not page.is_visible("#earReveal")
+    page.locator("#earAnswers button").nth(1 if page.evaluate("heard.at(-1)[1][0]") == 5 else 0).click()
+    assert page.inner_text("#earScore") == "1 из 2"
+    original = page.text_content("#question")
+    page.click("#theoryTab")
+    assert page.is_visible("#question") and page.inner_text("#question") == original
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check_page(page, root, width):
     page.set_viewport_size({"width": width, "height": 840})
 
@@ -172,6 +223,8 @@ def check_page(page, root, width):
     for pitch in [0, 1, 1]:
         page.locator(f'#piano [data-note="{pitch}"]').tap(position={"x": 6, "y": 10})
     assert page.evaluate("hits") == [0, 1, 1], page.evaluate("hits")
+
+    check_interval_ear(page)
 
     visit("fifths.html")
     layout("#pianoPanel", 22, True)
