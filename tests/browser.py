@@ -186,13 +186,23 @@ def check_interval_ear(page):
     assert sounds[0] == sounds[1] and sounds[0][0][0] == 12
     end = sounds[0][1][0]
     assert end in [5, 8]
+    page.tap("#earTogether")
+    assert page.evaluate("heard.at(-1).map(n => n.slice(0, 2))") == [[12, 0], [end, 0]]
+    assert not page.is_visible("#earReveal")
+    assert page.inner_text("#earScore") == "0 из 0"
     page.locator("#earAnswers button").nth(0 if end == 5 else 1).click()
     assert page.inner_text("#earScore") == "0 из 1"
     assert page.locator(f'#earPiano .hit[data-note="{end}"]').count() == 1
     page.locator("#earCompare button").last.click()
     assert page.evaluate("heard.at(-1)[0][0]") == 12
     assert page.evaluate("heard.at(-1)[1][0]") == 13 - end
+    assert page.evaluate("heard.at(-1)[1][1]") == 0
+    page.tap("#earPlay")
+    assert page.evaluate("heard.at(-1)") == sounds[0]
+    assert page.inner_text("#earScore") == "0 из 1"
+    page.tap("#earTogether")
     page.click("#earNext")
+    assert page.evaluate("heard.at(-1)[1][1]") > 0
     page.wait_for_selector("#earAnswers button:enabled")
     assert not page.is_visible("#earReveal")
     page.locator("#earAnswers button").nth(1 if page.evaluate("heard.at(-1)[1][0]") == 5 else 0).click()

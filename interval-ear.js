@@ -6,9 +6,9 @@ function earIntervals(entries) {
     .sort((a, b) => a.tones - b.tones);
 }
 
-function earPair(start, tones, direction) {
+function earPair(start, tones, direction, together = direction === "together") {
   const end = start + (direction === "down" ? -2 : 2) * tones;
-  if (direction === "together")
+  if (together)
     return start === end
       ? [[start, 0, 1.6]]
       : [
@@ -132,8 +132,10 @@ function initIntervalEar() {
   $("earTab").onclick = () => mode(true);
   $("theoryTab").onclick = () => mode(false);
   function summary() {
-    const how = $("earDirection").querySelector('[value="' + direction + '"]').textContent;
-    $("settingsSummary").textContent = "На слух · " + how.toLowerCase();
+    const how = question.together ? "вместе" : direction === "down" ? "вниз" : "вверх";
+    $("earPlay").setAttribute("aria-pressed", !question.together);
+    $("earTogether").setAttribute("aria-pressed", question.together);
+    $("settingsSummary").textContent = "На слух · " + how;
     $("earConfigure").textContent =
       (selected.length === all.length
         ? "Все интервалы"
@@ -148,9 +150,8 @@ function initIntervalEar() {
     // Independent draws keep two-choice rounds unpredictable.
     const item = selected[Math.floor(Math.random() * selected.length)];
     const start = root === "fixed" ? 12 : Math.floor(Math.random() * 12) + (direction === "down" ? 12 : 0);
-    question = { item, start, answered: false, heard: false };
+    question = { item, start, answered: false, heard: false, together: direction === "together" };
     summary();
-    $("earPlay").textContent = "▶ Послушать";
     $("earMessage").textContent = "";
     $("earReveal").hidden = true;
     $("earSoundLabel").textContent = "";
@@ -160,10 +161,12 @@ function initIntervalEar() {
       b.disabled = true;
     }
   }
-  async function listen(item) {
+  async function listen(item, together = question.together) {
+    question.together = together;
+    summary();
     const id = ++ticket;
     session.reset();
-    const notes = earPair(question.start, item.tones, direction);
+    const notes = earPair(question.start, item.tones, direction, together);
     const ok = await playNotes(notes);
     if (id !== ticket) return;
     if (!ok) {
@@ -176,7 +179,6 @@ function initIntervalEar() {
     }
     question.heard = true;
     $("earMessage").textContent = "";
-    $("earPlay").textContent = "▶ Послушать ещё раз";
     for (const b of $("earAnswers").children) b.disabled = false;
   }
   function showKeys(item) {
@@ -236,10 +238,11 @@ function initIntervalEar() {
       add("earCompare", "▶ Твой ответ · " + choice.name, () => listen(choice));
     }
   }
-  $("earPlay").onclick = () => listen(question.item);
+  $("earPlay").onclick = () => listen(question.item, false);
+  $("earTogether").onclick = () => listen(question.item, true);
   $("earNext").onclick = () => {
     newQuestion();
-    $("earPlay").focus({ preventScroll: true });
+    $(question.together ? "earTogether" : "earPlay").focus({ preventScroll: true });
     $("earTask").scrollIntoView({ block: "nearest" });
     listen(question.item);
   };

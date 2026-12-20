@@ -757,7 +757,7 @@
         position: relative;
       }
     </style>
-    <link rel="stylesheet" href="./interval-ear.css?v=1" />
+    <link rel="stylesheet" href="./interval-ear.css?v=2" />
   </head>
   <body>
     <main class="wrap trainer">
@@ -821,7 +821,7 @@
             <div id="earSets" class="ear-grid"></div>
             <div id="earFilter" class="ear-grid"></div>
             <p id="earCount" role="status"></p>
-            <label for="earDirection">Как играть</label>
+            <label for="earDirection">Как начинать каждый интервал</label>
             <select id="earDirection">
               <option value="up">Вверх</option><option value="down">Вниз</option>
               <option value="together">Вместе</option>
@@ -839,7 +839,10 @@
       <section id="earTask" class="card" hidden>
         <div class="top"><h2>Какой интервал звучит?</h2><span class="pill" id="earScore"></span></div>
         <button id="earConfigure" class="secondary"></button>
-        <button id="earPlay">▶ Послушать</button>
+        <div id="earPlayback" class="ear-grid" role="group" aria-label="Прослушать интервал">
+          <button id="earPlay">♪→♪ По очереди</button>
+          <button id="earTogether">♫ Вместе</button>
+        </div>
         <div id="earAnswers" class="ear-grid"></div>
         <div id="earMessage" role="status"></div>
         <div id="earReveal" hidden>
@@ -917,7 +920,7 @@
         <button type="button" id="quizNext" hidden>Следующий вопрос</button>
         <div id="quizFeedback" role="status" aria-atomic="true"></div>
       </section>
-      <footer class="trainer-footer">Тренажёр · v1.42</footer>
+      <footer class="trainer-footer">Тренажёр · v1.43</footer>
     </main>
     <script src="./progress.js?v=1"></script>
     <script src="./keyboard.js?v=1"></script>
@@ -1581,6 +1584,6 @@
       changeMode();
       startQuiz();
     </script>
-    <script src="./interval-ear.js?v=1"></script>
+    <script src="./interval-ear.js?v=2"></script>
   </body>
 </html>
