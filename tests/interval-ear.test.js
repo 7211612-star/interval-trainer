@@ -34,3 +34,15 @@ test("All simple distances remain inside the keyboard and preserve the anchor", 
     }
   }
 });
+
+test("Switching playback keeps both pitches and plays a simultaneous unison once", () => {
+  for (const direction of ["up", "down", "together"]) {
+    for (let distance = 0; distance <= 12; distance++) {
+      const sequential = earPair(12, distance / 2, direction, false);
+      const together = earPair(12, distance / 2, direction, true);
+      assert.deepEqual(together.map(n => n[0]).join(), [...new Set(sequential.map(n => n[0]))].join());
+      assert.ok(together.every(n => n[1] === 0));
+      assert.ok(sequential[1][1] > 0);
+    }
+  }
+});
