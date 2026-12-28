@@ -213,6 +213,60 @@ def check_interval_ear(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def check_fingers(page):
+    def digits(selector):
+        return "".join(page.locator(selector).all_text_contents())
+
+    page.select_option("#key", "G")
+    assert digits("#degrees .right") == "12312345"
+    assert digits("#keyboard .left") == "54321321"
+    assert digits("#degrees .right.under") == "1"
+    page.click("#down")
+    page.wait_for_selector("#degrees .playing .left")
+    assert digits("#degrees .left") == "12312345"
+    assert digits("#degrees .left.under") == "1"
+    page.locator("#degrees button").first.click()
+    page.wait_for_selector('#keyboard [data-note="19"].playing')
+    page.click('#hands [data-hand="left"]')
+    assert not page.locator(".digits .right").count()
+    page.reload()
+    assert page.locator('#hands [data-hand="left"]').get_attribute("aria-pressed") == "true"
+    page.click('#hands [data-hand="off"]')
+    assert page.locator(".digits").count() == 0
+    page.click('#hands [data-hand="both"]')
+    page.select_option("#key", "C#m")
+    page.locator("#forms button").last.click()
+    assert digits("#degrees .right") == "23123412"
+    page.click("#down")
+    assert digits("#degrees .right") == "32132143"
+    page.click("#stop")
+    page.select_option("#key", "G")
+    page.click("#shortArps summary")
+    page.evaluate("""() => {
+        window.strikes = [];
+        const original = playPianoSample;
+        playPianoSample = (...args) => { strikes.push(args[2]); return original(...args); };
+    }""")
+    for i, selector in enumerate(["#arpUp", "#arpDown"]):
+        page.evaluate("strikes.length = 0")
+        page.click(selector)
+        page.wait_for_selector("#arpBoard .playing")
+        notes = [7,11,14,19,11,14,19,23,14,19,23,26,19,23,26,31]
+        assert page.evaluate("strikes") == (notes[::-1] if i else notes)
+        assert page.locator("#arpRows .playing").count() == 1
+        assert not page.locator("#keyboard .playing").count()
+        page.click("#stop")
+        assert not page.locator("#shortArps .playing").count()
+    page.locator("#arpRows button").nth(1).click()
+    page.wait_for_selector("#arpBoard .playing")
+    assert digits("#arpBoard .right") == "1245"
+    assert digits("#arpBoard .left") == "5421"
+    page.click("#triads button:first-child")
+    assert not page.locator("#keyboard .digits").count()
+    assert not page.locator("#shortArps .playing").count()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check_page(page, root, width):
     page.set_viewport_size({"width": width, "height": 840})
 
@@ -295,6 +349,7 @@ def check_page(page, root, width):
     page.click("#stop")
     assert page.locator("#keyboard .playing").count() == 0
     assert page.locator("#keyboard .marked").count() == 8
+    check_fingers(page)
     page.click("#back")
     assert page.evaluate("step===2 && count===4 && minor")
     # Walk the full series with a reproducible melodic minor and verify that

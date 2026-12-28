@@ -7,7 +7,7 @@
     <link rel="icon" href="./favicon.svg" />
     <link rel="stylesheet" href="./trainer.css?v=1" />
     <link rel="stylesheet" href="./header.css?v=3" />
-    <link rel="stylesheet" href="./key-reference.css?v=2" />
+    <link rel="stylesheet" href="./key-reference.css?v=3" />
   </head>
   <body>
     <main class="trainer">
@@ -26,10 +26,49 @@
         <div id="forms" class="row"></div>
         <p id="alterations"></p>
         <div id="staff"></div>
+        <div id="hands" class="row" role="group" aria-label="Аппликатура гаммы и коротких арпеджио">
+          <button data-hand="right">Правая</button><button data-hand="left">Левая</button>
+          <button data-hand="both">Обе руки</button><button data-hand="off">Без цифр</button>
+        </div>
         <div id="degrees"></div>
         <p class="legend"><b>● I, III, V и VIII</b> — устойчивые звуки</p>
+        <p id="fingerGuide"><span id="handLabel"></span> · <b>1</b> подложи большой палец</p>
         <div id="keyboard" class="piano" aria-label="Клавиатура"></div>
         <div class="row"><button id="up">▶︎ Гамма ↑</button><button id="down">▶︎ Гамма ↓</button></div>
+        <details id="shortArps">
+          <summary>Короткие арпеджио · <span id="arpKey"></span></summary>
+          <p>Тоническое трезвучие и его обращения. Нажми на строку, чтобы услышать четыре звука.</p>
+          <p id="arpGuide"></p>
+          <div id="arpRows"></div>
+          <div class="piano" id="arpBoard" aria-label="Клавиатура коротких арпеджио"></div>
+          <div class="row"><button id="arpUp">▶ Все ↑</button><button id="arpDown">▶ Все ↓</button></div>
+          <p>
+            Цифры даны от низкого звука к высокому. Вниз читай справа налево. В конце подъёма основной вид
+            повторяется октавой выше.
+          </p>
+        </details>
+        <details id="fingerHelp">
+          <summary>Как читать аппликатуру</summary>
+          <p>
+            1 — большой палец, 2 — указательный, 3 — средний, 4 — безымянный, 5 — мизинец. Кольцо вокруг 1
+            показывает подкладывание большого пальца.
+          </p>
+          <p>
+            Приведён один учебный вариант на октаву. При выборе обеих рук сверху показана правая, снизу левая.
+            Звучит одна партия. На фортепиано левую можно играть октавой ниже.
+          </p>
+          <p>
+            Ориентиры —
+            <a
+              href="https://uwf.edu/media/university-of-west-florida/colleges/cassh/departments/music/pdfs/PianoProficiencyRequirements_06052020.pdf#page=3"
+              >таблица гамм UWF</a
+            >
+            и
+            <a href="https://elenalugovaya.ucoz.ru/index/applikatura_v_korotkikh_arpedzhio/0-23"
+              >схема Е. А. Луговой</a
+            >. Преподаватель может подобрать другой вариант под твою руку.
+          </p>
+        </details>
         <output id="status" aria-live="polite"></output>
       </section>
       <section>
@@ -69,12 +108,14 @@
         <p>Примеры мелодических ходов к устойчивым звукам. Выбор зависит от мелодии и гармонии.</p>
         <div id="resolutions"></div>
       </details>
-      <footer class="trainer-footer">Разбор тональности · v1.3</footer>
+      <footer class="trainer-footer">Разбор тональности · v1.4</footer>
     </main>
     <script src="./music-theory.js?v=2"></script>
     <script src="./staff.js?v=1"></script>
     <script src="./keyboard.js?v=1"></script>
     <script src="./piano-session.js?v=2"></script>
-    <script src="./key-reference.js?v=3"></script>
+    <script src="./progress.js?v=1"></script>
+    <script src="./piano-fingering.js?v=1"></script>
+    <script src="./key-reference.js?v=4"></script>
   </body>
 </html>

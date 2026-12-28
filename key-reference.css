@@ -139,29 +139,29 @@ small {
   text-align: center;
   font-size: 12px;
 }
-#keyboard {
+:is(#keyboard, #arpBoard) {
   width: 100%;
   --white-width: calc(100% / var(--key-count));
   height: 94px;
   margin: 8px 0 12px;
 }
-#keyboard button {
+:is(#keyboard, #arpBoard) button {
   padding: 0 0 4px;
   min-height: 0;
   border-radius: 0 0 5px 5px;
   font-size: clamp(7px, calc(161px / var(--key-count)), 10px);
 }
-#keyboard .black {
+:is(#keyboard, #arpBoard) .black {
   height: 60%;
   padding: 0;
 }
-#keyboard .marked {
+:is(#keyboard, #arpBoard) .marked {
   background: #d9caff;
 }
-#keyboard :where(.black).marked {
+:is(#keyboard, #arpBoard) :where(.black).marked {
   background: #7351b8;
 }
-#keyboard .playing {
+:is(#keyboard, #arpBoard) .playing {
   background: #ff923d;
   color: #281408;
   box-shadow: inset 0 -4px 0 #af390d;
@@ -259,7 +259,124 @@ input {
   #staff svg {
     height: 120px;
   }
-  #keyboard {
+  :is(#keyboard, #arpBoard) {
     height: 128px;
   }
+}
+
+#hands {
+  margin: 4px 0 7px;
+}
+#hands button {
+  font-size: clamp(11px, 3.1vw, 14px);
+  padding: 4px 1px;
+  min-height: 38px;
+}
+#fingerGuide {
+  text-align: center;
+  font-size: 12px;
+}
+.digits {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-top: 3px;
+  font: 700 13px/18px system-ui;
+}
+.digits b {
+  border-radius: 50%;
+  min-width: 18px;
+  text-align: center;
+}
+.digits .right {
+  color: #4c269c;
+  background: #eee7ff;
+}
+.digits .left {
+  color: #095b70;
+  background: #daf5ff;
+}
+#fingerGuide b {
+  display: inline-block;
+  width: 16px;
+  line-height: 16px;
+  border-radius: 50%;
+}
+#fingerGuide b,
+.digits .under {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+#degrees .playing .digits b,
+.arpNote.playing .digits b {
+  background: #ffb064;
+  color: #281408;
+}
+:is(#keyboard, #arpBoard) .white {
+  position: relative;
+}
+.piano .digits {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  margin: 0;
+  font-size: 11px;
+  line-height: 15px;
+  gap: 1px;
+}
+.piano .digits b {
+  min-width: 15px;
+}
+.piano .black .digits {
+  bottom: 4px;
+}
+#keyboard:has(.digits),
+#arpBoard {
+  height: 135px;
+}
+#shortArps,
+#fingerHelp {
+  padding: 10px 0 0;
+  margin: 10px 0 0;
+  border: 0;
+  border-top: 1px solid #e1dfee;
+  border-radius: 0;
+}
+#shortArps summary,
+#fingerHelp summary {
+  font-size: 14px;
+}
+#arpRows {
+  display: grid;
+  gap: 5px;
+}
+#arpRows button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.9fr repeat(4, 1fr);
+  padding: 5px 2px;
+  font-size: clamp(10px, 2.8vw, 13px);
+}
+#arpRows button > span:first-child {
+  padding: 0 3px;
+  overflow-wrap: anywhere;
+}
+.arpNote.playing {
+  color: #251346;
+  background: #ffb064;
+  border-radius: 7px;
+}
+#arpBoard .digits {
+  font-size: 10px;
+  line-height: 13px;
+}
+#arpBoard .digits b {
+  min-width: 11px;
+}
+#arpBoard .black {
+  width: max(11px, calc(var(--white-width) * 0.64));
+}
+#arpBoard .white {
+  font-size: clamp(6px, calc(140px / var(--key-count)), 10px);
 }
