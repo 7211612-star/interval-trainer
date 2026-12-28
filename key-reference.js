@@ -36,13 +36,16 @@ function stopPlayback() {
 get("stop").onclick = stopPlayback;
 
 function highlight(pitches) {
+  get("shortArps")
+    .querySelectorAll(".playing")
+    .forEach((node) => node.classList.remove("playing"));
   document.querySelectorAll("[data-pitch]").forEach((node) => {
     node.classList.toggle("playing", pitches.includes(Number(node.dataset.pitch)));
   });
 }
 
 // Each event contains simultaneous pitches, in semitones from C4.
-async function play(events, beat = 0.6, sequence = null) {
+async function play(events, beat = 0.6, sequence = null, onStep = null) {
   stopPlayback();
   const ticket = generation;
   try {
@@ -66,7 +69,8 @@ async function play(events, beat = 0.6, sequence = null) {
       setTimeout(
         () => {
           if (ticket !== generation) return;
-          highlight(group);
+          highlight(onStep ? [] : group);
+          onStep?.(i);
           if (sequence) {
             sequence.children[i - 1]?.classList.remove("playing");
             sequence.children[i].classList.add("playing");
@@ -98,11 +102,7 @@ function showNotes(group, melodic = false, descending = false, offset = 0) {
     useRegister: true,
     showLabels: true,
   });
-  get("keyboard")
-    .querySelectorAll("button")
-    .forEach((button) => {
-      button.classList.toggle("marked", pitches.includes(Number(button.dataset.pitch)));
-    });
+  if (!melodic) markFingers(get("keyboard"), pitches, null);
   return pitches;
 }
 
@@ -118,21 +118,137 @@ function buildKeyboard(high) {
   renderKeyboard(board, {
     whiteCount: count,
     label: noteName,
-    onPress: pitch => play([[pitch]]),
-    decorate: (node, key) => { node.dataset.pitch = key.pitch; },
+    onPress: (pitch) => play([[pitch]]),
+    decorate: (node, key) => {
+      node.dataset.pitch = key.pitch;
+    },
   });
 }
 
+let handMode = readSetting("referenceHands") || "both";
+const handButtons = Array.from(get("hands").children);
+if (!handButtons.some((button) => button.dataset.hand === handMode)) handMode = "both";
+let scaleDown = false;
+let arpIndex = 0;
+
+function fingerDigits(parent, fingers, index, down = null) {
+  if (handMode === "off") return;
+  const stack = document.createElement("span");
+  stack.className = "digits";
+  for (const hand of ["right", "left"]) {
+    if (handMode !== "both" && handMode !== hand) continue;
+    const digit = document.createElement("b");
+    digit.className = hand;
+    digit.textContent = fingers[hand][index];
+    const under = down !== null && thumbUnder(fingers[hand], index, down);
+    if (under) digit.classList.add("under");
+    digit.title =
+      (hand === "right" ? "Правая" : "Левая") +
+      " · " +
+      digit.textContent +
+      (under ? " · подложи большой палец" : "");
+    digit.setAttribute("aria-label", digit.title);
+    stack.append(digit);
+  }
+  parent.append(stack);
+}
+
+function markFingers(board, pitches, fingers, down = null) {
+  board.querySelectorAll(".digits").forEach((el) => el.remove());
+  for (const node of board.children) {
+    const i = pitches.indexOf(Number(node.dataset.note));
+    node.classList.toggle("marked", i >= 0);
+    if (i >= 0 && fingers) fingerDigits(node, fingers, i, down);
+  }
+}
+
+for (const button of handButtons)
+  button.onclick = () => {
+    stopPlayback();
+    handMode = button.dataset.hand;
+    writeSetting("referenceHands", handMode);
+    showScale(scaleDown);
+    showShortArps();
+  };
+
+function showShortArps() {
+  const groups = shortArpeggios(tones, key.minor);
+  const rows = get("arpRows");
+  rows.replaceChildren();
+  const board = get("arpBoard");
+  get("arpKey").textContent = tonicLabel(key.root, key.minor);
+  get("arpGuide").textContent = get("handLabel").textContent;
+  get("arpGuide").hidden = handMode === "off";
+  const titles = ["Основной вид", "Секстаккорд", "Квартсекстаккорд", "Октавой выше"];
+  function select(index) {
+    arpIndex = index;
+    const group = groups[index];
+    Array.from(rows.children).forEach((button, i) =>
+      button.setAttribute("aria-pressed", String(index === i)),
+    );
+    markFingers(board, group.pitches, group);
+  }
+  function playGroups(indices, down = false) {
+    const steps = indices.flatMap((index) =>
+      [0, 1, 2, 3].map((i) => ({ index, i, pitch: groups[index].pitches[i] })),
+    );
+    if (down) steps.reverse();
+    select(steps[0].index);
+    play(
+      steps.map((step) => [step.pitch]),
+      0.42,
+      null,
+      (position) => {
+        const { index, i, pitch } = steps[position];
+        if (index !== arpIndex) select(index);
+        rows.children[index].querySelectorAll(".arpNote")[i].classList.add("playing");
+        board.querySelector('[data-note="' + pitch + '"]').classList.add("playing");
+      },
+    );
+  }
+  renderKeyboard(board, {
+    whiteCount: 15 + Math.ceil((pitchClass(key.root) * 7) / 12),
+    label: noteName,
+    onPress: (pitch, name, node) => play([[pitch]], 0.6, null, () => node.classList.add("playing")),
+  });
+  groups.forEach((group, index) => {
+    const button = control(rows, "", () => playGroups([index]));
+    const title = document.createElement("span");
+    title.textContent = titles[index];
+    button.append(title);
+    group.notes.forEach((note, i) => {
+      const cell = document.createElement("span");
+      cell.className = "arpNote";
+      cell.textContent = noteName(note);
+      fingerDigits(cell, group, i);
+      button.append(cell);
+    });
+  });
+  get("arpUp").onclick = () => playGroups([0, 1, 2, 3]);
+  get("arpDown").onclick = () => playGroups([0, 1, 2, 3], true);
+  select(arpIndex);
+}
+
 function showScale(down = false) {
+  scaleDown = down;
+  for (const b of handButtons) b.setAttribute("aria-pressed", String(handMode === b.dataset.hand));
+  get("fingerGuide").hidden = handMode === "off";
+  get("handLabel").textContent =
+    handMode === "both" ? "Сверху правая, снизу левая" : handMode === "right" ? "Правая рука" : "Левая рука";
+  const fingers = scaleFingers(key, form, down);
   const group = octave(scaleForm(key.count, key.minor, form, down));
   const pitches = showNotes(group, true, down);
+  markFingers(get("keyboard"), pitches, fingers, down);
   const row = get("degrees");
   row.replaceChildren();
-  group.forEach((note, i) => {
+  group.forEach((_, position) => {
+    const i = down ? 7 - position : position;
+    const note = group[i];
     const button = control(row, degrees[i], () => play([[pitches[i]]]));
     button.dataset.pitch = pitches[i];
     if ([0, 2, 4, 7].includes(i)) button.className = "stable";
     caption(button, symbol(note));
+    fingerDigits(button, fingers, i, down);
     button.title = noteName(note);
   });
   if (down && form === 2)
@@ -145,7 +261,7 @@ function showScale(down = false) {
         : "Понижена VI ступень — " + noteName(tones[5]) + ".",
       "Вверх повышены VI и VII, вниз — натуральный минор.",
     ][form];
-  return down ? pitches.reverse() : pitches;
+  return down ? pitches.slice().reverse() : pitches;
 }
 get("up").onclick = () =>
   play(
@@ -188,7 +304,7 @@ function showChords() {
   });
   const family = get("families");
   family.replaceChildren();
-  relatedTriads(key.count, key.minor).forEach(({degree, chord}, i) => {
+  relatedTriads(key.count, key.minor).forEach(({ degree, chord }, i) => {
     const button = control(family, chordName(chord), () => playChord(chord));
     caption(button, degrees[degree] + (i < 3 ? " · " + (key.minor ? "tsd" : "TSD")[i] : ""));
   });
@@ -291,6 +407,7 @@ function showParts() {
         return pitchesFor(chord).map((p) => p + songOffset(chord));
       });
       buildKeyboard(Math.max(...events.flat()));
+      markFingers(get("keyboard"), [], null);
       play(events, 0.95, sequence);
     }).disabled = !part.length;
     article.append(line);
@@ -395,6 +512,8 @@ function render() {
   });
   tones = scaleForm(key.count, key.minor, form);
   showScale();
+  arpIndex = 0;
+  showShortArps();
   showChords();
   showParts();
   showDominant();
